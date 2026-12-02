@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
 /* Amon Plast — prototype styles. Plain CSS, no external fonts, works offline. */
 
 :root{
@@ -487,3 +488,93 @@ html[data-theme="dark"] .login-foot,html[data-theme="dark"] .hint{color:var(--in
 html[data-theme="dark"] .bar > i{background:var(--brand)}
 html[data-theme="dark"] .bar.warn > i{background:var(--amber)}
 html[data-theme="dark"] .bar.bad > i{background:var(--red)}
+
+/* ===== v3 polish: floating assistant + toast placement ===== */
+@media (max-width:899px){
+  #screens{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px)}
+  .fab.face{
+    width:48px;height:48px;left:12px;
+    bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+    box-shadow:0 6px 18px rgba(16,40,30,.22);
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .fab.face.fab-away{opacity:0;transform:translateY(10px) scale(.92);pointer-events:none}
+  #toasts{top:calc(env(safe-area-inset-top) + 68px)}
+}
+@media (min-width:900px){
+  #toasts{top:84px;left:24px;right:auto;align-items:flex-start}
+}
+
+/* ===== v4: WhatsApp-grade theme — palette, Cairo, density ===== */
+:root{
+  --green:#008069; --green-dark:#075E54; --green-soft:#D9FDD3;
+  --brand:#008069; --brand-dark:#075E54; --brand-soft:#D9FDD3;
+  --ink:#111B21; --ink-2:#667781; --ink-3:#667781;
+  --line:#E9EDEF; --bg:#F0F2F5; --card:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F8FA; --track:#E9EDEF;
+  --amber:#B57C1E; --amber-soft:#FFF4E0; --red:#C0392B; --red-soft:#FDECEA;
+  --r:12px; --r-lg:16px; --shadow:none; --shadow-lg:0 6px 18px rgba(11,27,33,.10);
+  --fs-title:15px;
+}
+html[data-theme="dark"]{
+  --bg:#0B141A; --card:#111B21; --surface:#111B21; --surface-2:#202C33; --track:#2A3942;
+  --line:#2A3942; --ink:#E9EDEF; --ink-2:#8696A0; --ink-3:#8696A0;
+  --green:#00A884; --green-dark:#00A884; --green-soft:#005C4B;
+  --brand:#00A884; --brand-dark:#005C4B; --brand-soft:#005C4B;
+  --amber:#F0B357; --amber-soft:#2A2214; --red:#F15C6D; --red-soft:#2A1A18;
+}
+body{
+  font-family:'Cairo',"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;
+  font-size:14.5px; line-height:1.65; font-weight:400; letter-spacing:0;
+  color:var(--ink); background:var(--bg);
+}
+input,select,textarea,button{font-family:inherit}
+b,strong{font-weight:600}
+.app-header{background:var(--card);border-bottom:1px solid var(--line);backdrop-filter:none;padding:10px 14px}
+html[data-theme="dark"] .app-header{background:#202C33;border-color:#2A3942}
+.app-header h1{font-size:17px;font-weight:600;letter-spacing:0}
+.app-header h1 small{font-size:12px;color:var(--ink-2);font-weight:400;margin-top:1px}
+.sec-title h2{font-size:15px;font-weight:600;color:var(--ink-2);letter-spacing:0}
+.card,.list,.tile,.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.card{padding:14px}
+.li{border-radius:10px}
+.li + .li{border-top:1px solid var(--line)}
+.t1{font-weight:600;font-size:14px}
+.t2{font-size:12.5px;color:var(--ink-2)}
+.muted{font-size:13px;color:var(--ink-2)}
+.pill{font-weight:600;font-size:11.5px}
+.btn{background:var(--green);color:#fff;border-radius:10px;padding:12px 14px;font-weight:600;font-size:14.5px;box-shadow:none}
+html[data-theme="dark"] .btn{background:#00A884;color:#0B141A}
+.btn:active{transform:none;filter:brightness(.95)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:9px}
+.hero{background:linear-gradient(145deg,#008069,#00A884);box-shadow:none}
+html[data-theme="dark"] .hero{background:linear-gradient(145deg,#005C4B,#017561)}
+.bar > i,.meter .col .b{background:var(--green)}
+html[data-theme="dark"] .bar > i,html[data-theme="dark"] .meter .col .b{background:#00A884}
+.bottom-nav{background:var(--card);box-shadow:0 -1px 10px rgba(11,27,33,.08);border-top:1px solid var(--line)}
+html[data-theme="dark"] .bottom-nav{background:#202C33;box-shadow:0 -1px 12px rgba(0,0,0,.45);border-color:#2A3942}
+.bottom-nav button.on{color:var(--green)}
+html[data-theme="dark"] .bottom-nav button.on{background:#005C4B;color:#D9FDD3}
+html[data-theme="dark"] .bottom-nav button.on svg{stroke:#D9FDD3}
+html[data-theme="dark"] .bottom-nav::before{color:#D9FDD3}
+html[data-theme="dark"] .pill.ok{background:#005C4B;color:#D9FDD3}
+.chip{border-radius:9px;font-weight:600;font-size:12.5px}
+.chip[aria-pressed="true"]{background:var(--green-soft);border-color:transparent;color:var(--green)}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:#005C4B;color:#D9FDD3}
+.icon-btn{border-radius:10px}
+/* invoice photo (expenses) */
+.file-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--green);font-weight:600;font-size:13.5px;background:var(--surface-2);cursor:pointer}
+.file-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.file-hidden{display:none}
+.photo-box{margin-top:10px}
+.photo-box img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.inv-tag{color:var(--green);font-weight:600}
+
+/* v4b: unify icon colour, button icons, inputs, phone numbers */
+.quick .qi,.quick button:nth-child(2) .qi,.quick button:nth-child(3) .qi,.quick button:nth-child(4) .qi{background:var(--green-soft)}
+.quick .qi svg,.quick button:nth-child(2) .qi svg,.quick button:nth-child(3) .qi svg,.quick button:nth-child(4) .qi svg{stroke:var(--green)}
+html[data-theme="dark"] .quick .qi,html[data-theme="dark"] .quick button:nth-child(2) .qi,html[data-theme="dark"] .quick button:nth-child(3) .qi,html[data-theme="dark"] .quick button:nth-child(4) .qi{background:#005C4B}
+html[data-theme="dark"] .quick .qi svg,html[data-theme="dark"] .quick button:nth-child(2) .qi svg,html[data-theme="dark"] .quick button:nth-child(3) .qi svg,html[data-theme="dark"] .quick button:nth-child(4) .qi svg{stroke:#D9FDD3}
+.btn svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.ph-num{direction:ltr;unicode-bidi:embed;display:inline-block}
