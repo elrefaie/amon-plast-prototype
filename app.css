@@ -471,3 +471,19 @@ html[data-theme="dark"] .msg .av{background:var(--surface-2);border-color:var(--
 html[data-theme="dark"] .bubble{background:var(--surface-2);color:var(--ink)}
 html[data-theme="dark"] .icon-btn{background:var(--surface);border-color:var(--line)}
 html[data-theme="dark"] .login-wrap .card{background:var(--surface)}
+
+/* dark: nav + misc polish */
+html[data-theme="dark"] .bottom-nav{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .bottom-nav button{color:var(--ink-2)}
+html[data-theme="dark"] .bottom-nav button.on{background:var(--brand-soft);color:#8FEBC8}
+html[data-theme="dark"] .bottom-nav::before{color:#8FEBC8}
+html[data-theme="dark"] .pill.ok{background:#12312A;color:#8FEBC8}
+html[data-theme="dark"] .pill.warn{background:#2A2214;color:#F0C381}
+html[data-theme="dark"] .pill.bad{background:#2A1A18;color:#F0A29A}
+html[data-theme="dark"] .ico{background:var(--surface-2)}
+html[data-theme="dark"] .ico.out{background:#2A1A18}
+html[data-theme="dark"] .hero .amount,html[data-theme="dark"] .hero .muted{color:#EAF3EF}
+html[data-theme="dark"] .login-foot,html[data-theme="dark"] .hint{color:var(--ink-3)}
+html[data-theme="dark"] .bar > i{background:var(--brand)}
+html[data-theme="dark"] .bar.warn > i{background:var(--amber)}
+html[data-theme="dark"] .bar.bad > i{background:var(--red)}
