@@ -49,10 +49,12 @@
       { party: 'محطة التعاون', dir: 'out', amount: 3200, age: '0-30', due: '2026-12-04', note: 'مشتريات' }
     ],
     customers: [
-      { name: 'شركة النور', balance: 45000 },
-      { name: 'مؤسسة الأمل', balance: 12300 },
-      { name: 'مصنع الدلتا', balance: 18500 },
-      { name: 'أحمد سعيد', balance: -3500 }
+      { name: 'شركة النور', balance: 45000, phone: '+201001234567', roles: ['customer'] },
+      { name: 'مؤسسة الأمل', balance: 12300, phone: '+201112345678', roles: ['customer'] },
+      { name: 'مصنع الدلتا', balance: 18500, phone: '+201223456789', roles: ['customer', 'supplier'] },
+      { name: 'أحمد سعيد', balance: -3500, phone: '+201096396310', roles: ['customer'] },
+      { name: 'مورد الخام — الحاج فتحي', balance: -26000, phone: '+201005261652', roles: ['supplier'] },
+      { name: 'محطة التعاون', balance: -3200, phone: '+201287654321', roles: ['supplier', 'customer'] }
     ],
     supplies: [
       { customer: 'شركة النور', kg: 1200, rate: 6.5, value: 7800, date: '2026-12-01' }
@@ -83,7 +85,7 @@
       { id: 'n3', kind: 'warn', icon: 'clock', title: 'أمر شغل ورا الجدول', body: 'WO-1044 لمؤسسة الأمل متأخر 3 أيام والتقدم 25%.', time: 'امبارح', go: 'order', ref: 'WO-1044', read: false },
       { id: 'n4', kind: 'info', icon: 'bolt', title: 'قراية العداد', body: 'قراية ديسمبر لسه ما اتسجلتش. آخر قراية 48,320 ك.و.', time: 'النهاردة 8:00 ص', go: 'electricity', read: false }
     ],
-    ui: { txFilter: 'all', orderFilter: 'open', statementCustomer: 'شركة النور', expenseCat: 'تشغيل', openOrder: 'WO-1042' }
+    ui: { roles: { cus: ['customer'], sup: ['supplier'] }, txFilter: 'all', orderFilter: 'open', statementCustomer: 'شركة النور', expenseCat: 'تشغيل', openOrder: 'WO-1042' }
   };
 
   DB.orders.forEach(function (o) {
@@ -178,6 +180,8 @@
   const monthOut = () => Math.round(monthOutKg()) / 1000;
   const monthPct = () => Math.round((monthOut() / DB.production.target) * 100);
   const custOf = (name) => DB.customers.filter((c) => c.name === name)[0];
+  const parties = (role) => DB.customers.filter((c) => ((c.roles || ['customer']).indexOf(role) >= 0));
+  let expPhotoData = '';
   function postToCustomer(name, amount, desc) {
     const c = custOf(name);
     if (!c) return;
@@ -214,6 +218,8 @@
     statement: ['كشف حساب طرف', ''],
     production: ['الإنتاج', 'الخام والناتج والتكلفة'],
     supply: ['خروج إنتاج', 'الإنتاج الخارج بالكيلو بيتسجل على حساب العميل'],
+    customers: ['العملاء', 'الأطراف اللي بتشترى مننا'],
+    suppliers: ['الموردين', 'الأطراف اللي بنشتري منها'],
     more: ['المزيد', 'شاشات وروابط سريعة'],
     login: ['', ''],
     print: ['نماذج الطباعة', 'هيدر فيه اللوجو']
@@ -284,7 +290,7 @@
     return '<div class="li">' +
       '<span class="ico' + (out ? ' out' : '') + '">' + icon(out ? 'cash' : 'check') + '</span>' +
       '<span class="grow"><span class="t1">' + esc(t.title) + '</span>' +
-      '<span class="t2">' + esc(t.party || t.cat) + ' · ' + esc(dLabel(t.date)) + '</span></span>' +
+      '<span class="t2">' + esc(t.party || t.cat) + ' · ' + esc(dLabel(t.date)) + (t.photo ? ' · <span class="inv-tag">فاتورة</span>' : '') + '</span></span>' +
       '<span style="text-align:left"><span class="amt ' + (out ? 'out' : 'in') + '"><span class="num">' + (out ? '−' : '+') + n0(t.amount) + '</span></span>' +
       '<span class="sub">الرصيد <span class="num">' + n0(t.bal) + '</span></span></span>' +
     '</div>';
@@ -361,7 +367,7 @@
   }
 
   function renderExpense() {
-    const cats = ['تشغيل', 'صيانة', 'أجور', 'أخرى'];
+    const cats = ['تشغيل', 'كهرباء', 'صيانة', 'أجور', 'أخرى'];
     const last = DB.transactions.filter((t) => t.dir === 'out').slice(0, 3);
     $('#s-expense').innerHTML =
       '<div class="card">' +
@@ -374,6 +380,13 @@
         '</div></div>' +
         '<div class="field"><label>الوصف</label><input id="expDesc" type="text" placeholder="مثال: مشتريات للمعدات"></div>' +
         '<div class="field"><label>استلمها مين / الجهة</label><input id="expParty" type="text" placeholder="مثال: محطة التعاون"></div>' +
+        '<div class="field"><label>صورة الفاتورة (اختياري)</label>' +
+          '<label class="file-btn" for="expPhoto">' + icon('doc') + '<span>صوّر الفاتورة أو اختار صورة</span></label>' +
+          '<input id="expPhoto" type="file" accept="image/*" class="file-hidden">' +
+          '<div id="expPhotoBox" class="photo-box" hidden><img id="expPhotoImg" alt="صورة الفاتورة">' +
+            '<div class="row between" style="margin-top:8px"><span class="muted" id="expPhotoName" style="font-size:12px">—</span>' +
+            '<button class="btn ghost small" data-act="clearExpPhoto">شيل الصورة</button></div></div>' +
+        '</div>' +
         '<button class="btn" data-act="saveExpense">حفظ المصروف</button>' +
       '</div>' +
       '<div class="sec-title"><h2>آخر المصاريف</h2></div>' +
@@ -446,7 +459,7 @@
         '<button class="btn small" style="margin-top:10px" data-act="addDelivery" data-id="' + o.id + '">إضافة دفعة</button>' +
         '<div class="muted" style="margin-top:8px">إجمالي الناتج من الدفعات: <b class="num">' + n0(outKgOf(o)) + '</b> كجم</div>' +
       '</div>' +
-      '<div class="sec-title"><h2>الحساب على الناتج</h2></div>' +
+      '<div class="sec-title"><h2>حساب العملية</h2></div>' +
       '<div class="card">' +
         '<div class="kv"><span>الناتج الصادر</span><b><span class="num">' + n0(outKgOf(o)) + '</span> كجم</b></div>' +
         '<div class="kv"><span>المصنعية × الناتج</span><b><span class="num">' + n0(outKgOf(o) * (o.rate || 6.5)) + '</span> ج.م</b></div>' +
@@ -512,6 +525,7 @@
       '<div class="sec-title"><h2>تسجيل قراية ديسمبر</h2></div>' +
       '<div class="card">' +
         '<div class="field"><label>القراية الحالية</label><input id="meterNow" type="number" inputmode="numeric" placeholder="' + (DB.electricity.meter + 1240) + '"><div class="hint">آخر قراية مسجلة <span class="num">' + n0(DB.electricity.meter) + '</span></div></div>' +
+        '<div class="field"><label>تاريخ القراية</label><input id="meterDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="' + fmtDMY(DB.today.iso) + '"><div class="hint">افتراضيًا النهاردة — غيّره لو بتسجل قراية يوم تاني.</div></div>' +
         '<div class="hint">القراية دي استهلاك كهرباء بس — مالهاش علاقة بحساب الإنتاج.</div>' +
         '<button class="btn" data-act="saveMeter">حفظ القراية</button>' +
       '</div>';
@@ -567,6 +581,8 @@
   function renderMore() {
     $('#s-more').innerHTML =
       '<div class="list">' +
+        '<button class="li" data-go="customers"><span class="ico">' + icon('users') + '</span><span class="grow"><span class="t1">العملاء</span><span class="t2">إضافة عميل وأرصدة الأطراف</span></span></button>' +
+        '<button class="li" data-go="suppliers"><span class="ico">' + icon('cash') + '</span><span class="grow"><span class="t1">الموردين</span><span class="t2">إضافة مورد — وممكن يكون عميل كمان</span></span></button>' +
         '<button class="li" data-go="production"><span class="ico">' + icon('chart') + '</span><span class="grow"><span class="t1">الإنتاج</span><span class="t2">الخام والناتج وتكلفة الطن</span></span></button>' +
         '<button class="li" data-go="supply"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">خروج إنتاج</span><span class="t2">إنتاج خارج بالكيلو بيتسجل على العميل</span></span></button>' +
         '<button class="li" data-go="electricity"><span class="ico">' + icon('bolt') + '</span><span class="grow"><span class="t1">الكهرباء</span><span class="t2">القراءات والاستهلاك للطن</span></span></button>' +
@@ -579,6 +595,62 @@
       '<div class="muted" style="margin-top:6px;line-height:1.7">افتح نفس الملف على شاشة كبيرة — القائمة بتتحول لسايدبار والشاشة بتتقسم عمودين. مفيش نسخة تانية، نفس الملف.</div></div>';
   }
 
+
+  function partyRow(p) {
+    const bal = p.balance || 0;
+    const owes = bal > 0;
+    const both = (p.roles || ['customer']).length > 1;
+    return '<div class="li"><span class="ico' + (owes ? ' out' : '') + '">' + icon('users') + '</span>' +
+      '<span class="grow"><span class="t1">' + esc(p.name) + '</span>' +
+      '<span class="t2">' + (p.phone ? '<span class="ph-num">' + esc(p.phone) + '</span> · ' : '') +
+        (bal === 0 ? 'رصيد صفر' : (owes ? 'عليه لنا ' : 'ليه عندنا ') + '<span class="num">' + n0(Math.abs(bal)) + '</span> ج.م') + '</span></span>' +
+      (both ? '<span class="pill gray">عميل ومورد</span>' : '') +
+      '<span class="pill ' + (owes ? 'bad' : 'ok') + '">' + (owes ? 'عليه' : 'له') + '</span></div>';
+  }
+
+  function partyForm(role) {
+    const p = role === 'supplier' ? 'sup' : 'cus';
+    const roles = (DB.ui.roles && DB.ui.roles[p]) || [role];
+    const chip = (v, label) => '<button class="chip" data-act="partytoggle" data-p="' + p + '" data-v="' + v + '" aria-pressed="' + (roles.indexOf(v) >= 0) + '">' + label + '</button>';
+    return '<div class="card">' +
+      '<b style="font-size:14px">' + (role === 'supplier' ? 'مورد جديد' : 'عميل جديد') + '</b>' +
+      '<div class="muted" style="margin:4px 0 10px">نفس الطرف ممكن يكون عميل ومورد في نفس الوقت — علّم على الاتنين.</div>' +
+      '<div class="field"><label>الاسم</label><input id="' + p + 'Name" type="text" placeholder="مثال: شركة النور"></div>' +
+      '<div class="field"><label>الموبايل</label><input id="' + p + 'Phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label>الطرف ده إيه؟</label><div class="chips">' + chip('customer', 'عميل') + chip('supplier', 'مورد') + '</div></div>' +
+      '<div class="field"><label>رصيد افتتاحي (اختياري)</label><input id="' + p + 'Bal" type="number" inputmode="decimal" placeholder="0"><div class="hint">موجب = عليه لنا، سالب = ليه عندنا.</div></div>' +
+      '<button class="btn" data-act="saveParty" data-role="' + role + '">حفظ</button>' +
+    '</div>';
+  }
+
+  function renderCustomers() {
+    const el = $('#s-customers'); if (!el) return;
+    el.innerHTML = partyForm('customer') +
+      '<div class="sec-title"><h2>العملاء (' + parties('customer').length + ')</h2></div>' +
+      '<div class="list">' + parties('customer').map(partyRow).join('') + '</div>';
+  }
+
+  function renderSuppliers() {
+    const el = $('#s-suppliers'); if (!el) return;
+    el.innerHTML = partyForm('supplier') +
+      '<div class="sec-title"><h2>الموردين (' + parties('supplier').length + ')</h2></div>' +
+      '<div class="list">' + parties('supplier').map(partyRow).join('') + '</div>';
+  }
+
+  function saveParty(role) {
+    const p = role === 'supplier' ? 'sup' : 'cus';
+    const name = ((($('#' + p + 'Name') || {}).value) || '').trim();
+    const phone = ((($('#' + p + 'Phone') || {}).value) || '').trim();
+    const balv = Number((($('#' + p + 'Bal') || {}).value) || 0);
+    if (!name) { toast('اكتب اسم الطرف الأول.', 'warn'); return; }
+    if (DB.customers.some((c) => c.name === name)) { toast('الاسم ده موجود بالفعل — شوفه في القائمة تحت.', 'warn'); return; }
+    let roles = ((DB.ui.roles && DB.ui.roles[p]) || [role]).slice();
+    if (!roles.length) roles = [role];
+    DB.customers.push({ name: name, phone: phone, balance: Math.round(balv), roles: roles });
+    DB.ui.roles[p] = roles;
+    renderAll(); go(role === 'supplier' ? 'suppliers' : 'customers');
+    toast('اتضاف ' + name + ' (' + roles.map((r) => (r === 'customer' ? 'عميل' : 'مورد')).join(' + ') + ').', 'ok');
+  }
 
   function renderLogin() {
     $('#s-login').innerHTML =
@@ -628,7 +700,7 @@
   function renderAll() {
     renderDashboard(); renderTransactions(); renderExpense(); renderOrders(); renderOrder();
     renderDebts(); renderElectricity(); renderStatement(); renderProduction(); renderMore();
-    renderLogin(); renderPrint(); renderSupply();
+    renderLogin(); renderPrint(); renderSupply(); renderCustomers(); renderSuppliers();
     renderNotifs(); renderBadge();
   }
 
@@ -641,7 +713,8 @@
     const desc = ($('#expDesc') && $('#expDesc').value.trim()) || ('مصروف ' + cat);
     const party = ($('#expParty') && $('#expParty').value.trim()) || '—';
     const after = bal() - amount;
-    DB.transactions.unshift({ id: 't' + Date.now(), date: DB.today.iso, time: 'الآن', dir: 'out', title: desc, cat: cat, party: party, amount: amount, bal: after });
+    DB.transactions.unshift({ id: 't' + Date.now(), date: DB.today.iso, time: 'الآن', dir: 'out', title: desc, cat: cat, party: party, amount: amount, bal: after, photo: expPhotoData || '' });
+    expPhotoData = '';
     renderAll();
     toast('تم حفظ مصروف ' + n0(amount) + ' ج.م. الرصيد بقى ' + n0(after) + '.', 'ok');
     pushNotif({ kind: 'info', icon: 'cash', title: 'مصروف جديد', body: cat + ' — ' + n0(amount) + ' ج.م. الرصيد بقى ' + n0(after) + '.', time: 'الآن' });
@@ -663,11 +736,12 @@
     const now = Number(nowEl && nowEl.value);
     if (!now || now <= DB.electricity.meter) { toast('القراية لازم تكون أكبر من آخر قراية (' + n0(DB.electricity.meter) + ').', 'warn'); return; }
     const kwh = now - DB.electricity.meter;
+    const mdate = parseDMY(($('#meterDate') || {}).value) || DB.today.iso;
     DB.electricity.meter = now;
     DB.electricity.decRead = true;
-    DB.electricity.readings.push({ m: 'ديسمبر', kwh: kwh, tons: monthOut() });
+    DB.electricity.readings.push({ m: 'ديسمبر', kwh: kwh, tons: monthOut(), date: mdate });
     renderElectricity(); renderDashboard();
-    toast('تم حفظ قراية ديسمبر: ' + n0(kwh) + ' ك.و استهلاك كهرباء.', 'ok');
+    toast('تم حفظ قراية ' + dLabel(mdate) + ': ' + n0(kwh) + ' ك.و استهلاك كهرباء.', 'ok');
     pushNotif({ kind: 'info', icon: 'bolt', title: 'قراية العداد اتسجلت', body: 'ديسمبر: ' + n0(kwh) + ' ك.و استهلاك (كهرباء بس).', time: 'الآن' });
   }
 
@@ -687,7 +761,7 @@
     div.innerHTML =
       '<b style="font-size:14px">أمر شغل جديد</b>' +
       '<div class="field" style="margin-top:10px"><label>العميل</label><select id="noCustomer">' +
-        DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '<option>عميل جديد</option></select></div>' +
+        parties('customer').map((c) => '<option>' + esc(c.name) + '</option>').join('') + '<option>عميل جديد</option></select></div>' +
       '<div class="field"><label>نوع أمر التشغيل *</label><select id="noType"><option>غسيل</option><option>بلورة</option><option>غسيل وبلورة</option></select></div>' +
       '<div class="field"><label>الكمية الداخلة (كجم) *</label><input id="noInKg" type="number" inputmode="numeric" placeholder="1000"><div class="hint">الناتج 70% من الداخل — مثال: 1000 كجم داخل = 700 كجم ناتج</div></div>' +
       '<div class="field"><label>المصنعية (ج/كجم) *</label><input id="noRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
@@ -697,6 +771,25 @@
       '<button class="btn ghost small" data-act="cancelOrder">إلغاء</button></div>';
     host.insertBefore(div, host.firstChild);
     div.scrollIntoView({ block: 'start' });
+  }
+
+  function addDelivery(id) {
+    const o = order(id);
+    if (!o) return;
+    const kgEl = $('#dlvKg'), dEl = $('#dlvDate');
+    const kg = Math.round(Number(kgEl && kgEl.value));
+    const date = parseDMY((dEl && dEl.value)) || DB.today.iso;
+    if (!kg || kg <= 0) { toast('اكتب وزن الدفعة بالكيلو الأول.', 'warn'); if (kgEl) kgEl.focus(); return; }
+    if (!o.deliveries) o.deliveries = [];
+    o.deliveries.push({ kg: kg, date: date });
+    const total = outKgOf(o);
+    o.outKg = total;
+    const value = Math.round(kg * (o.rate || 6.5));
+    postToCustomer(o.customer, value, 'دفعة ' + o.id + ' — ' + n0(kg) + ' كجم');
+    DB.ui.openOrder = o.id;
+    renderAll(); go('order');
+    toast('اتسجلت دفعة ' + n0(kg) + ' كجم بتاريخ ' + dLabel(date) + '. إجمالي الناتج بقى ' + n0(total) + ' كجم، والمطلوب ' + n0(billedOf(o)) + ' ج.م.', 'ok');
+    pushNotif({ kind: 'info', icon: 'box', title: 'دفعة جديدة', body: o.id + ' — ' + n0(kg) + ' كجم، الإجمالي ' + n0(total) + ' كجم.', time: 'الآن' });
   }
 
   function saveOrder() {
@@ -724,7 +817,7 @@
     el.innerHTML =
       '<div class="card">' +
         '<div class="muted" style="margin-bottom:10px">خروج إنتاج المصنع بالكيلو — بيتسجل على حساب العميل.</div>' +
-        '<div class="field"><label>العميل</label><select id="supCustomer">' + DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label>العميل</label><select id="supCustomer">' + parties('customer').map((c) => '<option>' + esc(c.name) + '</option>').join('') + '</select></div>' +
         '<div class="field"><label>الكمية (كجم)</label><input id="supKg" type="number" inputmode="numeric" placeholder="1000"></div>' +
         '<div class="field"><label>التاريخ</label><input id="supDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="' + fmtDMY(DB.today.iso) + '"></div>' +
         '<div class="field"><label>المصنعية (ج/كجم)</label><input id="supRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
@@ -1236,6 +1329,22 @@
     if (!a) return;
     if (a.dataset.act === 'saveSupply') { saveSupply(); return; }
     if (a.dataset.act === 'addDelivery') { addDelivery(a.dataset.id); }
+    else if (a.dataset.act === 'saveParty') { saveParty(a.dataset.role); }
+    else if (a.dataset.act === 'clearExpPhoto') {
+      expPhotoData = '';
+      const box = $('#expPhotoBox'), inp = $('#expPhoto'), img = $('#expPhotoImg');
+      if (box) box.hidden = true; if (img) img.src = ''; if (inp) inp.value = '';
+      toast('اتشالت صورة الفاتورة.', 'warn');
+    }
+    else if (a.dataset.act === 'partytoggle') {
+      const p = a.dataset.p, v = a.dataset.v;
+      let cur = ((DB.ui.roles && DB.ui.roles[p]) || []).slice();
+      const i = cur.indexOf(v);
+      if (i >= 0) cur.splice(i, 1); else cur.push(v);
+      if (!cur.length) { toast('الطرف لازم يكون عميل أو مورد على الأقل.', 'warn'); return; }
+      DB.ui.roles[p] = cur;
+      $$('[data-act=partytoggle][data-p="' + p + '"]').forEach((b) => b.setAttribute('aria-pressed', String(cur.indexOf(b.dataset.v) >= 0)));
+    }
     else if (a.dataset.act === 'signin') { doSignin(); }
     else if (a.dataset.act === 'chip') { sendChat(a.dataset.q); }
     else if (a.dataset.act === 'speak') {
@@ -1266,6 +1375,37 @@
     return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
   };
 
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'expPhoto') return;
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 4 * 1024 * 1024) { toast('الصورة كبيرة — اختار صورة أصغر من 4 ميجا.', 'warn'); return; }
+    const r = new FileReader();
+    r.onload = function () {
+      expPhotoData = r.result;
+      const box = $('#expPhotoBox'), img = $('#expPhotoImg'), nm = $('#expPhotoName');
+      if (img) img.src = r.result;
+      if (nm) nm.textContent = f.name;
+      if (box) box.hidden = false;
+    };
+    r.readAsDataURL(f);
+  });
+
+
+  /* v5 bootstrap: screens that the shipped HTML does not carry yet */
+  (function(){
+    var host = document.querySelector('#screens');
+    ['customers','suppliers'].forEach(function(id){
+      if (!document.getElementById('s-'+id) && host) {
+        var sec = document.createElement('section');
+        sec.className = 'screen'; sec.id = 's-'+id;
+        host.appendChild(sec);
+      }
+    });
+    var l = document.querySelector('link[href*="app.css"]');
+    if (l && l.getAttribute('href').indexOf('v=15') < 0) l.setAttribute('href', 'app.css?v=15');
+  })();
+
   function init() {
     renderAll();
     go('login');
@@ -1290,4 +1430,28 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+/* v3: the floating assistant steps aside while the page scrolls */
+(function(){
+  function wire(){
+    var f = document.querySelector('.fab.face');
+    if (!f) return;
+    var t = null;
+    var lastY = -1;
+    function away(){
+      f.classList.add('fab-away');
+      clearTimeout(t);
+      t = setTimeout(function(){ f.classList.remove('fab-away'); }, 500);
+    }
+    window.addEventListener('scroll', away, {passive:true});
+    document.addEventListener('scroll', away, {passive:true, capture:true});
+    setInterval(function(){
+      var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (lastY < 0) { lastY = y; return; }
+      if (Math.abs(y - lastY) > 6) { lastY = y; away(); }
+    }, 160);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
 })();
