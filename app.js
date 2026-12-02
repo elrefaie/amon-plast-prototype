@@ -144,7 +144,7 @@
     } catch (e) { /* offline fallback below */ }
     return sha256HexSync(str);
   }
-  const normPhone = (s) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+  const normPhone = (s) => { let d = String(s || '').replace(/\D/g, ''); if (d.length > 10 && d.slice(0, 2) === '20') d = d.slice(2); return d.replace(/^0+/, ''); };
   function findUser(id) {
     const raw = String(id || '').trim();
     const asPhone = normPhone(raw);
