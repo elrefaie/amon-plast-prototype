@@ -21,7 +21,7 @@
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
 html{-webkit-text-size-adjust:100%}
 body{
   background:var(--bg);
@@ -139,7 +139,7 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 
 /* lists */
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
-.li{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;max-width:100%;overflow:hidden;text-align:right}
 .li:last-child{border-bottom:0}
 .li:active{background:#FAFCFB}
 .li .ico{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--green-soft)}
@@ -332,8 +332,9 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
   }
   .bottom-nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:14px;padding:0 12px;border-radius:12px;height:46px}
   .bottom-nav button.on{background:var(--green-soft)}
-  .app-header{margin-right:220px;padding-inline:24px}
-  #screens{margin-right:220px;padding:20px 24px 40px}
+  #app{padding-left:220px}
+  .app-header{margin:0;padding-inline:24px}
+  #screens{margin:0 auto;max-width:1180px;width:100%;padding:20px 24px 40px}
   .fab{left:auto;right:24px;bottom:24px}
   .dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
   .dashboard-grid .col{display:flex;flex-direction:column;gap:12px}
@@ -383,3 +384,7 @@ body.auth #screens{padding:0 16px;display:flex;align-items:center;min-height:100
   .screen.active{display:block!important}
   .doc{border:0;box-shadow:none;border-radius:0;padding:0}
 }
+
+.fab.face{width:56px;height:56px;border-radius:50%;padding:0;background:#F8F2E2;border:1px solid rgba(16,40,30,.10);box-shadow:0 8px 22px rgba(16,40,30,.18);overflow:hidden}
+.fab.face img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+@media (min-width:900px){.fab.face{left:auto;right:20px;bottom:20px}}
