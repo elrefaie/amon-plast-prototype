@@ -196,6 +196,7 @@
     DB.user = u.username;
     go('dashboard');
     toast('أهلًا ' + u.username + '، دخلت على حساب المصنع.', 'ok');
+    bioRegister(u).then(function (ok) { if (ok) toast('اتسجلت البصمة على الجهاز ده — المرة الجاية تدخل من غير باسورد.', 'ok'); });
   }
 
   /* ---------------- derived values (single source for screens + assistant) ---------------- */
@@ -935,6 +936,81 @@
     toast('اتضاف ' + name + ' (' + roles.map((r) => (r === 'customer' ? 'عميل' : 'مورد')).join(' + ') + ').', 'ok');
   }
 
+  /* ---------------- biometric sign-in (demo: client-side credential only) ---------------- */
+  const bioKeyName = 'amon.bio.last';
+  const b64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  const unb64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+  const randBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
+  const bioSupported = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+  async function bioAvailable() {
+    if (!bioSupported()) return false;
+    try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+  }
+  function bioStored() {
+    try { const v = JSON.parse(localStorage.getItem(bioKeyName) || 'null'); return v && v.id ? v : null; } catch (e) { return null; }
+  }
+  async function bioRegister(u) {
+    if (!(await bioAvailable())) return false;
+    try {
+      const cred = await navigator.credentials.create({ publicKey: {
+        challenge: randBytes(32),
+        rp: { name: 'أمون بلاست', id: location.hostname },
+        user: { id: randBytes(16), name: u.username, displayName: u.username },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+        timeout: 60000,
+        attestation: 'none'
+      } });
+      if (!cred) return false;
+      localStorage.setItem(bioKeyName, JSON.stringify({ id: b64(cred.rawId), username: u.username }));
+      return true;
+    } catch (e) { return false; }
+  }
+  async function bioSignin() {
+    const stored = bioStored();
+    if (!stored) { toast('مفيش بصمة مسجلة على الجهاز ده. دخل بالباسورد الأول.', 'warn'); return; }
+    try {
+      const cred = await navigator.credentials.get({ publicKey: {
+        challenge: randBytes(32),
+        rpId: location.hostname,
+        allowCredentials: [{ type: 'public-key', id: unb64(stored.id) }],
+        userVerification: 'required',
+        timeout: 60000
+      } });
+      if (!cred) { toast('البصمة ما اتقبلتش. جرّب تاني أو دخل بالباسورد.', 'warn'); return; }
+      const u = findUser(stored.username);
+      if (!u) { toast('الحساب المرتبط بالبصمة مش موجود.', 'warn'); return; }
+      DB.user = u.username;
+      go('dashboard');
+      toast('أهلًا ' + u.username + ' — دخلت بالبصمة.', 'ok');
+    } catch (e) {
+      const n = (e && e.name) || '';
+      if (n === 'NotAllowedError' || n === 'AbortError') toast('اتلغت البصمة. تقدر تدخل بالباسورد.', 'warn');
+      else toast('البصمة مش اشتغلت على الجهاز ده. استخدم الباسورد.', 'warn');
+    }
+  }
+  async function refreshBioButton() {
+    const btn = $('#bioBtn'), note = $('#bioNote');
+    if (!btn) return;
+    const ok = await bioAvailable();
+    const stored = bioStored();
+    if (!ok) {
+      btn.disabled = true;
+      btn.textContent = 'دخول بالبصمة (مش متاح على الجهاز ده)';
+      if (note) note.textContent = 'الجهاز أو المتصفح مش بيدعم بصمة أو فيس آي دي. دخل بالباسورد.';
+      return;
+    }
+    if (!stored) {
+      btn.disabled = true;
+      btn.textContent = 'دخول بالبصمة';
+      if (note) note.textContent = 'سجّل دخول بالباسورد مرة واحدة، وبعدها البصمة تتسجل على الجهاز.';
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = 'دخول بالبصمة (' + stored.username + ')';
+    if (note) note.textContent = 'البصمة متسجلة على الجهاز ده.';
+  }
+
   function renderLogin() {
     $('#s-login').innerHTML =
       '<div class="login-wrap">' +
@@ -945,10 +1021,14 @@
           '<div class="field"><label>رقم الموبايل أو اسم المستخدم</label><input id="loginUser" type="text" inputmode="text" placeholder="01096396310 أو a.elrefaie" autocomplete="username"></div>' +
           '<div class="field"><label>كلمة السر</label><input id="loginPass" type="password" autocomplete="current-password"></div>' +
           '<button class="btn" data-act="signin">دخول</button>' +
+          '<button class="btn ghost" id="bioBtn" data-act="bio" style="width:100%;margin-top:8px" disabled>دخول بالبصمة</button>' +
+          '<div class="hint" id="bioNote" style="margin-top:6px">بصمة / فيس آي دي بعد أول دخول بالباسورد.</div>' +
+          '<button class="btn ghost small" data-act="bioFallback" style="width:100%;margin-top:8px">استخدم الباسورد بدلًا من البصمة</button>' +
           '<button class="btn ghost small" data-act="forgot" style="width:100%;margin-top:8px">نسيت كلمة السر؟</button>' +
         '</div>' +
         '<div class="login-foot">نسخة تجريبية — بيانات تجريبية بس، مفيش بيانات مصنع حقيقية. الدخول بحسابين تجريبيين فقط (رقم الموبايل أو اسم المستخدم).</div>' +
       '</div>';
+    setTimeout(refreshBioButton, 0);
   }
 
   function renderPrint() {
@@ -1644,6 +1724,11 @@
       const box = $('#expPhotoBox'), inp = $('#expPhoto'), img = $('#expPhotoImg');
       if (box) box.hidden = true; if (img) img.src = ''; if (inp) inp.value = '';
       toast('اتشالت صورة الفاتورة.', 'warn');
+    }
+    else if (a.dataset.act === 'bio') { bioSignin(); }
+    else if (a.dataset.act === 'bioFallback') {
+      const p = $('#loginPass'); if (p) p.focus();
+      toast('اكتب اسم المستخدم والباسورد. البصمة اختيارية.', 'ok');
     }
     else if (a.dataset.act === 'saveMaterial') { saveMaterial(); }
     else if (a.dataset.act === 'rowDel') { rowDel(a.dataset.kind, a.dataset.id, a.dataset.idx); }
