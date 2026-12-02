@@ -1402,6 +1402,18 @@
         host.appendChild(sec);
       }
     });
+    var nav = document.querySelector('.bottom-nav');
+    var fab = document.querySelector('.fab.face');
+    if (nav && fab && !nav.querySelector('.amon-item')) {
+      var b = document.createElement('button');
+      b.className = 'amon-item';
+      b.setAttribute('aria-label', 'أمون — اسألني');
+      var im = fab.querySelector('img');
+      b.innerHTML = '<img src="' + (im ? im.src : '') + '" alt=""><span>أمون</span>';
+      b.onclick = function(){ if (window.amonApp && window.amonApp.openChat) window.amonApp.openChat(); };
+      nav.appendChild(b);
+      fab.style.display = 'none';
+    }
     var l = document.querySelector('link[href*="app.css"]');
     if (l && l.getAttribute('href').indexOf('v=15') < 0) l.setAttribute('href', 'app.css?v=15');
   })();
