@@ -441,7 +441,7 @@
           '<span class="t2">' + esc(dLabel(d.date)) + '</span></span></div>').join('') + '</div>' : '<div class="empty">لسه مفيش دفعات متسلمة.</div>') +
         '<div class="row" style="gap:8px;align-items:flex-end">' +
           '<div class="field" style="flex:1;margin:0"><label>وزن الدفعة (كجم)</label><input id="dlvKg" type="number" inputmode="numeric" placeholder="700"></div>' +
-          '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="date" lang="en-GB" value="' + DB.today.iso + '"></div>' +
+          '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="' + fmtDMY(DB.today.iso) + '"></div>' +
         '</div>' +
         '<button class="btn small" style="margin-top:10px" data-act="addDelivery" data-id="' + o.id + '">إضافة دفعة</button>' +
         '<div class="muted" style="margin-top:8px">إجمالي الناتج من الدفعات: <b class="num">' + n0(outKgOf(o)) + '</b> كجم</div>' +
@@ -692,7 +692,7 @@
       '<div class="field"><label>الكمية الداخلة (كجم) *</label><input id="noInKg" type="number" inputmode="numeric" placeholder="1000"><div class="hint">الناتج 70% من الداخل — مثال: 1000 كجم داخل = 700 كجم ناتج</div></div>' +
       '<div class="field"><label>المصنعية (ج/كجم) *</label><input id="noRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
       '<div class="field"><label>خصم (ج.م)</label><input id="noDiscount" type="number" inputmode="decimal" placeholder="0"></div>' +
-      '<div class="field"><label>تاريخ التسليم</label><input id="noDue" type="date" lang="en-GB" value="2026-12-08"></div>' +
+      '<div class="field"><label>تاريخ التسليم</label><input id="noDue" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="08/12/2026"></div>' +
       '<div class="row" style="gap:8px"><button class="btn small" data-act="saveOrder">حفظ الأمر</button>' +
       '<button class="btn ghost small" data-act="cancelOrder">إلغاء</button></div>';
     host.insertBefore(div, host.firstChild);
@@ -705,7 +705,7 @@
     const inKg = Math.round(Number($('#noInKg').value));
     const rate = Number($('#noRate').value) || 6.5;
     const discount = Number($('#noDiscount').value) || 0;
-    const due = $('#noDue').value || '2026-12-08';
+    const due = parseDMY(($('#noDue') || {}).value) || '2026-12-08';
     if (!inKg || inKg <= 0) { toast('اكتب الكمية الداخلة بالكيلو.', 'warn'); return; }
     const outKg = Math.round(inKg * OUT_RATIO);
     const billed = Math.max(0, Math.round(outKg * rate - discount));
@@ -726,7 +726,7 @@
         '<div class="muted" style="margin-bottom:10px">خروج إنتاج المصنع بالكيلو — بيتسجل على حساب العميل.</div>' +
         '<div class="field"><label>العميل</label><select id="supCustomer">' + DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '</select></div>' +
         '<div class="field"><label>الكمية (كجم)</label><input id="supKg" type="number" inputmode="numeric" placeholder="1000"></div>' +
-        '<div class="field"><label>التاريخ</label><input id="supDate" type="date" lang="en-GB" value="' + DB.today.iso + '"></div>' +
+        '<div class="field"><label>التاريخ</label><input id="supDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="' + fmtDMY(DB.today.iso) + '"></div>' +
         '<div class="field"><label>المصنعية (ج/كجم)</label><input id="supRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
         '<div class="field"><label>الإجمالي</label><div class="amount-input"><input id="supTotal" type="text" readonly value="0"><span>ج.م</span></div></div>' +
         '<div class="field"><label>المدفوع مع التسليم (اختياري)</label><input id="supPaid" type="number" inputmode="decimal" placeholder="0"><div class="hint">لو ما دفعش حاجة، الإجمالي كله يتسجل عليه.</div></div>' +
@@ -743,7 +743,7 @@
     const cust = $('#supCustomer').value;
     const kg = Math.round(Number($('#supKg').value));
     const rate = Number($('#supRate').value) || 6.5;
-    const date = ($('#supDate') || {}).value || DB.today.iso;
+    const date = parseDMY(($('#supDate') || {}).value) || DB.today.iso;
     if (!kg || kg <= 0) { toast('اكتب الكمية بالكيلو.', 'warn'); return; }
     const total = Math.round(kg * rate);
     const paid = Math.min(total, Math.max(0, Number(($('#supPaid') || {}).value) || 0));
@@ -753,6 +753,7 @@
     if (paid > 0) {
       DB.transactions.unshift({ id: 't' + Date.now(), date: date, time: '', dir: 'in', title: 'دفعة مع خروج إنتاج', cat: 'تحصيل', party: cust, amount: paid, bal: bal() + paid });
     }
+    ['supKg', 'supPaid', 'supTotal'].forEach(function (id) { const el = $('#' + id); if (el) el.value = ''; });
     renderAll(); go('supply');
     toast('تم تسجيل ' + n0(kg) + ' كجم لـ' + cust + ' بإجمالي ' + n0(total) + ' ج.م' + (due ? '، واتسجل عليه ' + n0(due) + ' ج.م.' : ' مدفوعة بالكامل.'), 'ok');
     pushNotif({ kind: 'info', icon: 'box', title: 'خروج إنتاج', body: cust + ' — ' + n0(kg) + ' كجم، ' + n0(total) + ' ج.م' + (due ? '، عليه ' + n0(due) : ' مدفوع') + '.', time: 'الآن' });
@@ -1247,12 +1248,32 @@
     }
   });
 
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('amon.theme', t); } catch (e) {}
+    const b = $('#themeBtn');
+    if (b) b.innerHTML = '<svg><use href="#i-' + (t === 'dark' ? 'sun' : 'moon') + '"/></svg>';
+    if (b) b.setAttribute('aria-label', t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+  function toggleTheme() {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  const fmtDMY = (iso) => { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  const parseDMY = (v) => {
+    const m = String(v || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if (!m) return '';
+    const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  };
+
   function init() {
     renderAll();
     go('login');
     seedChat();
     $('#fabAssistant').addEventListener('click', openChat);
     $('#bellBtn').addEventListener('click', openNotifs);
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    $('#themeBtn').addEventListener('click', toggleTheme);
     $('#sendBtn').addEventListener('click', function () { sendChat($('#chatInput').value); });
     $('#chatInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); sendChat($('#chatInput').value); }
