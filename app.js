@@ -56,6 +56,34 @@
       { name: 'مورد الخام — الحاج فتحي', balance: -26000, phone: '+201005261652', roles: ['supplier'] },
       { name: 'محطة التعاون', balance: -3200, phone: '+201287654321', roles: ['supplier', 'customer'] }
     ],
+    employees: [
+      { id: 'E1', name: 'رزق', daily: 300, start: '07:00', end: '16:00', advances: [{ date: '2026-11-30', amount: 300, kind: 'advance' }, { date: '2026-12-01', amount: 200, kind: 'advance' }] },
+      { id: 'E2', name: 'محمود عبد الله', daily: 250, start: '07:00', end: '16:00', advances: [{ date: '2026-12-01', amount: 150, kind: 'advance' }, { date: '2026-12-02', amount: 100, kind: 'bonus' }] },
+      { id: 'E3', name: 'سيد النجار', daily: 220, start: '07:00', end: '16:00', advances: [] },
+      { id: 'E4', name: 'عماد فتحي', daily: 280, start: '07:00', end: '16:00', advances: [{ date: '2026-11-29', amount: 100, kind: 'advance' }] }
+    ],
+    attendance: [
+      { emp: 'E1', date: '2026-11-26', in: '07:00', out: '16:00' },
+      { emp: 'E1', date: '2026-11-27', in: '07:00', out: '16:00' },
+      { emp: 'E1', date: '2026-11-29', in: '07:30', out: '16:00' },
+      { emp: 'E1', date: '2026-11-30', in: '08:00', out: '17:00' },
+      { emp: 'E1', date: '2026-12-01', in: '07:00', out: '17:36' },
+      { emp: 'E1', date: '2026-12-02', in: '09:00', out: '16:00' },
+      { emp: 'E2', date: '2026-11-26', in: '06:55', out: '16:10' },
+      { emp: 'E2', date: '2026-11-27', in: '07:10', out: '16:00' },
+      { emp: 'E2', date: '2026-11-28', in: '07:00', out: '16:00' },
+      { emp: 'E2', date: '2026-11-29', in: '07:00', out: '18:00' },
+      { emp: 'E2', date: '2026-11-30', in: '07:00', out: '16:00' },
+      { emp: 'E2', date: '2026-12-01', in: '07:20', out: '16:00' },
+      { emp: 'E2', date: '2026-12-02', in: '07:00', out: '16:30' },
+      { emp: 'E3', date: '2026-11-26', in: '07:00', out: '16:00' },
+      { emp: 'E3', date: '2026-11-28', in: '07:00', out: '16:00' },
+      { emp: 'E3', date: '2026-11-30', in: '08:30', out: '16:00' },
+      { emp: 'E3', date: '2026-12-01', in: '07:00', out: '17:00' },
+      { emp: 'E4', date: '2026-11-27', in: '07:00', out: '16:00' },
+      { emp: 'E4', date: '2026-11-29', in: '07:00', out: '19:00' },
+      { emp: 'E4', date: '2026-12-02', in: '06:50', out: '16:00' }
+    ],
     supplies: [
       { customer: 'شركة النور', kg: 1200, rate: 6.5, value: 7800, date: '2026-12-01' }
     ],
@@ -220,6 +248,9 @@
     supply: ['خروج إنتاج', 'الإنتاج الخارج بالكيلو بيتسجل على حساب العميل'],
     customers: ['العملاء', 'الأطراف اللي بتشترى مننا'],
     suppliers: ['الموردين', 'الأطراف اللي بنشتري منها'],
+    employees: ['الموظفين', 'الأجر اليومي والشيفت والسلف والإكراميات'],
+    attendance: ['الحضور والانصراف', 'بالساعة والدقيقة — والتأخير والإضافي'],
+    payroll: ['كشف الخميس', 'الصافي لكل عامل بعد التأخير والإضافي والسلف'],
     more: ['المزيد', 'شاشات وروابط سريعة'],
     login: ['', ''],
     print: ['نماذج الطباعة', 'هيدر فيه اللوجو']
@@ -380,6 +411,14 @@
         '</div></div>' +
         '<div class="field"><label>الوصف</label><input id="expDesc" type="text" placeholder="مثال: مشتريات للمعدات"></div>' +
         '<div class="field"><label>استلمها مين / الجهة</label><input id="expParty" type="text" placeholder="مثال: محطة التعاون"></div>' +
+        '<div class="field" id="expEmpWrap" style="' + (DB.ui.expenseCat === 'أجور' ? '' : 'display:none') + '"><label>الموظف</label>' +
+          '<select id="expEmp"><option value="">بدون — مصروف عادي</option>' + DB.employees.map((e) => '<option value="' + e.id + '">' + esc(e.name) + '</option>').join('') + '</select>' +
+          '<div class="chips" style="margin-top:8px">' +
+            '<button class="chip" data-act="expkind" data-v="advance" aria-pressed="true">سلفة (تتخصم من المرتب)</button>' +
+            '<button class="chip" data-act="expkind" data-v="bonus" aria-pressed="false">إكرامية (مش تتخصم)</button>' +
+          '</div>' +
+          '<div class="hint">المبلغ بيتسجل في المصاريف والخزنة، وبيتخصم من كشف الخميس في نفس الوقت.</div>' +
+        '</div>' +
         '<div class="field"><label>صورة الفاتورة (اختياري)</label>' +
           '<label class="file-btn" for="expPhoto">' + icon('doc') + '<span>صوّر الفاتورة أو اختار صورة</span></label>' +
           '<input id="expPhoto" type="file" accept="image/*" class="file-hidden">' +
@@ -581,6 +620,9 @@
   function renderMore() {
     $('#s-more').innerHTML =
       '<div class="list">' +
+        '<button class="li" data-go="payroll"><span class="ico">' + icon('cash') + '</span><span class="grow"><span class="t1">كشف الخميس</span><span class="t2">مرتبات الأسبوع والصافي لكل عامل</span></span></button>' +
+        '<button class="li" data-go="attendance"><span class="ico">' + icon('clock') + '</span><span class="grow"><span class="t1">الحضور والانصراف</span><span class="t2">دخول وخروج بالساعة والدقيقة</span></span></button>' +
+        '<button class="li" data-go="employees"><span class="ico">' + icon('users') + '</span><span class="grow"><span class="t1">الموظفين</span><span class="t2">يومية وشيفت وسلف وإكراميات</span></span></button>' +
         '<button class="li" data-go="customers"><span class="ico">' + icon('users') + '</span><span class="grow"><span class="t1">العملاء</span><span class="t2">إضافة عميل وأرصدة الأطراف</span></span></button>' +
         '<button class="li" data-go="suppliers"><span class="ico">' + icon('cash') + '</span><span class="grow"><span class="t1">الموردين</span><span class="t2">إضافة مورد — وممكن يكون عميل كمان</span></span></button>' +
         '<button class="li" data-go="production"><span class="ico">' + icon('chart') + '</span><span class="grow"><span class="t1">الإنتاج</span><span class="t2">الخام والناتج وتكلفة الطن</span></span></button>' +
@@ -593,6 +635,150 @@
       '</div>' +
       '<div class="card" style="margin-top:12px"><b style="font-size:13.5px">لوحة المالك على اللاب</b>' +
       '<div class="muted" style="margin-top:6px;line-height:1.7">افتح نفس الملف على شاشة كبيرة — القائمة بتتحول لسايدبار والشاشة بتتقسم عمودين. مفيش نسخة تانية، نفس الملف.</div></div>';
+  }
+
+
+  /* ---------------- employees / attendance / payroll ---------------- */
+  const n2 = (v) => (Math.round((v + Number.EPSILON) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const isoAdd = (iso, n) => { const p = String(iso).split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const payrollDays = () => { const out = []; for (let i = 6; i >= 0; i--) out.push(isoAdd(DB.today.iso, -i)); return out; };
+  const hm = (t) => { const p = String(t || '').split(':'); return p.length === 2 ? (Number(p[0]) + Number(p[1]) / 60) : 0; };
+  const hmLabel = (h) => String(Math.round(h * 100) / 100);
+  const attOf = (empId, date) => DB.attendance.filter((a) => a.emp === empId && a.date === date)[0];
+  const empOf = (id) => DB.employees.filter((e) => e.id === id)[0];
+  function payrollFor(emp) {
+    const days = payrollDays();
+    let present = 0, absent = 0, late = 0, ot = 0, worked = 0;
+    const rows = days.map((d) => {
+      const a = attOf(emp.id, d);
+      if (!a) { absent++; return { date: d, absent: true }; }
+      present++;
+      const s = hm(emp.start), e = hm(emp.end), i = hm(a.in), o = hm(a.out);
+      const l = i > s ? i - s : 0;
+      const x = o > e ? o - e : 0;
+      const w = o > i ? o - i : 0;
+      late += l; ot += x; worked += w;
+      return { date: d, in: a.in, out: a.out, worked: w, late: l, ot: x };
+    });
+    const hourly = emp.daily / 9;
+    let adv = 0, bonus = 0;
+    (emp.advances || []).forEach((a) => { if (a.kind === 'bonus') bonus += a.amount; else adv += a.amount; });
+    const gross = present * emp.daily;
+    const lateDed = late * hourly;
+    const otPay = ot * hourly;
+    const net = gross - lateDed + otPay - adv;
+    return { rows: rows, present: present, absent: absent, late: late, ot: ot, worked: worked, hourly: hourly, adv: adv, bonus: bonus, gross: gross, lateDed: lateDed, otPay: otPay, net: net, total: net + bonus };
+  }
+
+  function renderEmployees() {
+    const el = $('#s-employees'); if (!el) return;
+    el.innerHTML =
+      '<div class="card">' +
+        '<b style="font-size:14px">موظف جديد</b>' +
+        '<div class="field"><label>الاسم</label><input id="empName" type="text" placeholder="مثال: رزق"></div>' +
+        '<div class="field"><label>الأجر اليومي (ج.م)</label><input id="empDaily" type="number" inputmode="decimal" placeholder="300"></div>' +
+        '<div class="row" style="gap:8px"><div class="field" style="flex:1"><label>بداية الشيفت</label><input id="empStart" type="text" inputmode="numeric" value="07:00" placeholder="07:00"></div>' +
+        '<div class="field" style="flex:1"><label>نهاية الشيفت</label><input id="empEnd" type="text" inputmode="numeric" value="16:00" placeholder="16:00"></div></div>' +
+        '<button class="btn" data-act="saveEmployee">حفظ الموظف</button>' +
+      '</div>' +
+      '<div class="sec-title"><h2>الموظفين (' + DB.employees.length + ')</h2></div>' +
+      '<div class="list">' + DB.employees.map((e) => '<div class="li"><span class="ico">' + icon('users') + '</span>' +
+        '<span class="grow"><span class="t1">' + esc(e.name) + '</span><span class="t2">يومية <span class="num">' + n0(e.daily) + '</span> ج.م · شيفت ' + esc(e.start) + ' — ' + esc(e.end) + '</span></span>' +
+        '<span class="pill gray">' + n2(e.daily / 9) + ' ج/ساعة</span></div>').join('') + '</div>' +
+      '<div class="muted" style="margin-top:10px">دفعات الموظفين (سلف وإكراميات) بتتسجل من شاشة المصروف — اختار الموظف هناك.</div>';
+  }
+
+  function renderAttendance() {
+    const el = $('#s-attendance'); if (!el) return;
+    const d = DB.ui.attDate || DB.today.iso;
+    el.innerHTML =
+      '<div class="card">' +
+        '<div class="field" style="margin:0"><label>يوم الحضور</label><input id="attDate" type="text" inputmode="numeric" value="' + fmtDMY(d) + '" placeholder="dd/mm/yyyy"><div class="hint">سجّل الدخول والخروج بالساعة والدقيقة.</div></div>' +
+      '</div>' +
+      '<div class="sec-title"><h2>حضور ' + esc(dLabel(d)) + '</h2></div>' +
+      '<div class="list">' + DB.employees.map((e) => {
+        const a = attOf(e.id, d);
+        return '<div class="li" style="align-items:center"><span class="ico">' + icon('users') + '</span>' +
+          '<span class="grow"><span class="t1">' + esc(e.name) + '</span>' +
+          '<span class="t2">' + (a ? 'دخل ' + esc(a.in) + ' · خرج ' + esc(a.out) : 'مفيش تسجيل — غياب') + '</span>' +
+          '<span class="row" style="gap:6px;margin-top:6px">' +
+            '<input class="att-in" data-emp="' + e.id + '" type="text" inputmode="numeric" placeholder="07:00" value="' + (a ? esc(a.in) : '') + '" style="width:76px;padding:6px 8px;font-size:13px">' +
+            '<input class="att-out" data-emp="' + e.id + '" type="text" inputmode="numeric" placeholder="16:00" value="' + (a ? esc(a.out) : '') + '" style="width:76px;padding:6px 8px;font-size:13px">' +
+            '<button class="btn small" data-act="saveAtt" data-emp="' + e.id + '">حفظ</button>' +
+            (a ? '<button class="btn ghost small" data-act="delAtt" data-emp="' + e.id + '">مسح</button>' : '') +
+          '</span></span></div>';
+      }).join('') + '</div>';
+  }
+
+  function renderPayroll() {
+    const el = $('#s-payroll'); if (!el) return;
+    const rows = DB.employees.map((e) => ({ e: e, p: payrollFor(e) }));
+    const total = rows.reduce((t, r) => t + r.p.net, 0);
+    const totalBonus = rows.reduce((t, r) => t + r.p.bonus, 0);
+    el.innerHTML =
+      '<div class="card"><div class="row between"><b style="font-size:14px">كشف يوم الخميس</b><span class="pill ok">' + esc(dLabel(isoAdd(DB.today.iso, 1))) + '</span></div>' +
+      '<div class="muted" style="margin-top:6px">يومية × أيام الحضور، ناقص التأخير بالساعة، زايد الإضافي بالساعة، ناقص السلف. الساعة = اليومية ÷ 9.</div></div>' +
+      rows.map((r) => '<div class="card" style="margin-top:10px">' +
+        '<div class="row between"><b style="font-size:15px">' + esc(r.e.name) + '</b><b class="num" style="color:var(--green)">' + n2(r.p.net) + ' ج.م</b></div>' +
+        '<div class="kv"><span>أيام الحضور</span><b><span class="num">' + r.p.present + '</span> يوم × ' + n0(r.e.daily) + ' = <span class="num">' + n2(r.p.gross) + '</span></b></div>' +
+        '<div class="kv"><span>غياب</span><b><span class="num">' + r.p.absent + '</span> يوم</b></div>' +
+        '<div class="kv"><span>تأخير</span><b><span class="num">' + hmLabel(r.p.late) + '</span> ساعة × ' + n2(r.p.hourly) + ' = −<span class="num">' + n2(r.p.lateDed) + '</span></b></div>' +
+        '<div class="kv"><span>إضافي</span><b><span class="num">' + hmLabel(r.p.ot) + '</span> ساعة × ' + n2(r.p.hourly) + ' = +<span class="num">' + n2(r.p.otPay) + '</span></b></div>' +
+        '<div class="kv"><span>سلف الأسبوع</span><b>−<span class="num">' + n2(r.p.adv) + '</span></b></div>' +
+        '<div class="kv"><span>إكراميات</span><b>+<span class="num">' + n2(r.p.bonus) + '</span></b></div>' +
+        '<div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span><b>الصافي</b></span><b style="color:var(--green)"><span class="num">' + n2(r.p.net) + '</span> ج.م</b></div>' +
+        '<div class="kv"><span>المستحق مع الإكرامية</span><b><span class="num">' + n2(r.p.total) + '</span> ج.م</b></div>' +
+        '<button class="btn ghost small" style="margin-top:8px" data-act="empReport" data-emp="' + r.e.id + '">تقرير مفصل</button>' +
+        (DB.ui.reportEmp === r.e.id ? '<div style="margin-top:10px">' + r.p.rows.map((x) => '<div class="kv" style="font-size:12.5px"><span>' + esc(dLabel(x.date)) + '</span><b>' + (x.absent ? '<span style="color:var(--red)">غياب</span>' : esc(x.in) + ' → ' + esc(x.out) + ' · ' + hmLabel(x.worked) + ' س' + (x.late ? ' · متأخر ' + hmLabel(x.late) : '') + (x.ot ? ' · إضافي ' + hmLabel(x.ot) : '')) + '</b></div>').join('') + '</div>' : '') +
+      '</div>').join('') +
+      '<div class="card" style="margin-top:10px"><div class="row between"><b>إجمالي الصافي</b><b class="num" style="color:var(--green)">' + n2(total) + ' ج.م</b></div>' +
+      '<div class="kv"><span>إجمالي الإكراميات</span><b class="num">' + n2(totalBonus) + ' ج.م</b></div></div>';
+  }
+
+  function saveEmployee() {
+    const name = ((($('#empName') || {}).value) || '').trim();
+    const daily = Number((($('#empDaily') || {}).value) || 0);
+    const start = ((($('#empStart') || {}).value) || '07:00').trim();
+    const end = ((($('#empEnd') || {}).value) || '16:00').trim();
+    if (!name) { toast('اكتب اسم الموظف.', 'warn'); return; }
+    if (!daily || daily <= 0) { toast('اكتب الأجر اليومي.', 'warn'); return; }
+    const id = 'E' + (Math.max.apply(null, DB.employees.map((e) => Number(String(e.id).replace('E', '')) || 0)) + 1);
+    DB.employees.push({ id: id, name: name, daily: Math.round(daily), start: start, end: end, advances: [] });
+    renderAll(); go('employees');
+    toast('اتضاف ' + name + ' — يومية ' + n0(daily) + ' ج.م، ساعة = ' + n2(daily / 9) + ' ج.', 'ok');
+  }
+
+  function saveAdvance() {
+    const empId = ($('#advEmp') || {}).value;
+    const amount = Number((($('#advAmount') || {}).value) || 0);
+    const kind = DB.ui.advKind || 'advance';
+    const date = parseDMY(($('#advDate') || {}).value) || DB.today.iso;
+    const e = empOf(empId);
+    if (!e) return;
+    if (!amount || amount <= 0) { toast('اكتب المبلغ.', 'warn'); return; }
+    if (!e.advances) e.advances = [];
+    e.advances.push({ date: date, amount: Math.round(amount), kind: kind });
+    renderAll(); go('employees');
+    toast((kind === 'bonus' ? 'اتسجلت إكرامية ' : 'اتسجلت سلفة ') + n0(amount) + ' ج.م لـ' + e.name + (kind === 'bonus' ? ' (مش تتخصم من المرتب).' : ' (تتخصم من كشف الخميس).'), 'ok');
+  }
+
+  function saveAtt(empId) {
+    const d = DB.ui.attDate || DB.today.iso;
+    const i = (($('.att-in[data-emp="' + empId + '"]') || {}).value) || '';
+    const o = (($('.att-out[data-emp="' + empId + '"]') || {}).value) || '';
+    if (!i || !o) { toast('اكتب وقت الدخول ووقت الخروج.', 'warn'); return; }
+    const rec = attOf(empId, d);
+    if (rec) { rec.in = i; rec.out = o; }
+    else DB.attendance.push({ emp: empId, date: d, in: i, out: o });
+    renderAll(); go('attendance');
+    toast('اتسجل حضور ' + empOf(empId).name + ' يوم ' + dLabel(d) + ': ' + i + ' → ' + o + '.', 'ok');
+  }
+
+  function delAtt(empId) {
+    const d = DB.ui.attDate || DB.today.iso;
+    DB.attendance = DB.attendance.filter((a) => !(a.emp === empId && a.date === d));
+    renderAll(); go('attendance');
+    toast('اتمسح تسجيل ' + empOf(empId).name + ' — بقى غياب.', 'warn');
   }
 
 
@@ -700,7 +886,7 @@
   function renderAll() {
     renderDashboard(); renderTransactions(); renderExpense(); renderOrders(); renderOrder();
     renderDebts(); renderElectricity(); renderStatement(); renderProduction(); renderMore();
-    renderLogin(); renderPrint(); renderSupply(); renderCustomers(); renderSuppliers();
+    renderLogin(); renderPrint(); renderSupply(); renderCustomers(); renderSuppliers(); renderEmployees(); renderAttendance(); renderPayroll();
     renderNotifs(); renderBadge();
   }
 
@@ -713,7 +899,17 @@
     const desc = ($('#expDesc') && $('#expDesc').value.trim()) || ('مصروف ' + cat);
     const party = ($('#expParty') && $('#expParty').value.trim()) || '—';
     const after = bal() - amount;
+    const empId = (cat === 'أجور' && ($('#expEmp') || {}).value) || '';
+    const empKind = DB.ui.expKind || 'advance';
     DB.transactions.unshift({ id: 't' + Date.now(), date: DB.today.iso, time: 'الآن', dir: 'out', title: desc, cat: cat, party: party, amount: amount, bal: after, photo: expPhotoData || '' });
+    if (empId) {
+      const emp = empOf(empId);
+      if (emp) {
+        if (!emp.advances) emp.advances = [];
+        emp.advances.push({ date: DB.today.iso, amount: Math.round(amount), kind: empKind });
+        toast((empKind === 'bonus' ? 'اتسجلت إكرامية ' : 'اتسجلت سلفة ') + n0(amount) + ' ج.م لـ' + emp.name + ' — هتظهر في كشف الخميس.', 'ok');
+      }
+    }
     expPhotoData = '';
     renderAll();
     toast('تم حفظ مصروف ' + n0(amount) + ' ج.م. الرصيد بقى ' + n0(after) + '.', 'ok');
@@ -889,7 +1085,12 @@
     else if (act === 'notif') openNotif(actEl.dataset.id);
     else if (act === 'txfilter') { DB.ui.txFilter = v; renderTransactions(); }
     else if (act === 'orderfilter') { DB.ui.orderFilter = v; renderOrders(); }
-    else if (act === 'expcat') { DB.ui.expenseCat = v; $$('#expCats .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === v))); }
+    else if (act === 'expcat') {
+      DB.ui.expenseCat = v;
+      $$('#expCats .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === v)));
+      var wrap = $('#expEmpWrap');
+      if (wrap) wrap.style.display = (v === 'أجور' ? '' : 'none');
+    }
     else if (act === 'saveExpense') saveExpense();
     else if (act === 'order') { DB.ui.openOrder = actEl.dataset.id; renderOrder(); go('order'); }
     else if (act === 'advance') advanceOrder(actEl.dataset.id);
@@ -1336,6 +1537,22 @@
       if (box) box.hidden = true; if (img) img.src = ''; if (inp) inp.value = '';
       toast('اتشالت صورة الفاتورة.', 'warn');
     }
+    else if (a.dataset.act === 'saveEmployee') { saveEmployee(); }
+    else if (a.dataset.act === 'saveAdvance') { saveAdvance(); }
+    else if (a.dataset.act === 'saveAtt') { saveAtt(a.dataset.emp); }
+    else if (a.dataset.act === 'delAtt') { delAtt(a.dataset.emp); }
+    else if (a.dataset.act === 'empReport') {
+      DB.ui.reportEmp = DB.ui.reportEmp === a.dataset.emp ? null : a.dataset.emp;
+      renderPayroll();
+    }
+    else if (a.dataset.act === 'expkind') {
+      DB.ui.expKind = a.dataset.v;
+      $$('[data-act=expkind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === a.dataset.v)));
+    }
+    else if (a.dataset.act === 'advkind') {
+      DB.ui.advKind = a.dataset.v;
+      $$('[data-act=advkind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === a.dataset.v)));
+    }
     else if (a.dataset.act === 'partytoggle') {
       const p = a.dataset.p, v = a.dataset.v;
       let cur = ((DB.ui.roles && DB.ui.roles[p]) || []).slice();
@@ -1376,6 +1593,11 @@
   };
 
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'attDate') {
+      DB.ui.attDate = parseDMY(e.target.value) || DB.today.iso;
+      renderAttendance();
+      return;
+    }
     if (!e.target || e.target.id !== 'expPhoto') return;
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -1395,7 +1617,7 @@
   /* v5 bootstrap: screens that the shipped HTML does not carry yet */
   (function(){
     var host = document.querySelector('#screens');
-    ['customers','suppliers'].forEach(function(id){
+    ['customers','suppliers','employees','attendance','payroll'].forEach(function(id){
       if (!document.getElementById('s-'+id) && host) {
         var sec = document.createElement('section');
         sec.className = 'screen'; sec.id = 's-'+id;
@@ -1407,7 +1629,7 @@
     if (nav && fab && !nav.querySelector('.amon-item')) {
       var b = document.createElement('button');
       b.className = 'amon-item';
-      b.setAttribute('aria-label', 'أمون — اسألني');
+      b.setAttribute('aria-label', 'أمون - اسألني');
       var im = fab.querySelector('img');
       b.innerHTML = '<img src="' + (im ? im.src : '') + '" alt=""><span>أمون</span>';
       b.onclick = function(){ if (window.amonApp && window.amonApp.openChat) window.amonApp.openChat(); };
