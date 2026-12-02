@@ -49,12 +49,17 @@
       { party: 'محطة التعاون', dir: 'out', amount: 3200, age: '0-30', due: '2026-12-04', note: 'مشتريات' }
     ],
     customers: [
-      { name: 'شركة النور', balance: 45000, phone: '+201001234567', roles: ['customer'] },
-      { name: 'مؤسسة الأمل', balance: 12300, phone: '+201112345678', roles: ['customer'] },
-      { name: 'مصنع الدلتا', balance: 18500, phone: '+201223456789', roles: ['customer', 'supplier'] },
-      { name: 'أحمد سعيد', balance: -3500, phone: '+201096396310', roles: ['customer'] },
-      { name: 'مورد الخام — الحاج فتحي', balance: -26000, phone: '+201005261652', roles: ['supplier'] },
-      { name: 'محطة التعاون', balance: -3200, phone: '+201287654321', roles: ['supplier', 'customer'] }
+      { id: 12, name: 'شركة النور', balance: 45000, phone: '+201001234567', roles: ['customer'] },
+      { id: 14, name: 'مؤسسة الأمل', balance: 12300, phone: '+201112345678', roles: ['customer'] },
+      { id: 15, name: 'مصنع الدلتا', balance: 18500, phone: '+201223456789', roles: ['customer', 'supplier'] },
+      { id: 21, name: 'أحمد سعيد', balance: -3500, phone: '+201096396310', roles: ['customer'] },
+      { id: 31, name: 'مورد الخام — الحاج فتحي', balance: -26000, phone: '+201005261652', roles: ['supplier'] },
+      { id: 32, name: 'محطة التعاون', balance: -3200, phone: '+201287654321', roles: ['supplier', 'customer'] }
+    ],
+    materials: [
+      { id: '01', name: 'بولي إيثيلين عالي الكثافة', type: 'HDPE', color: 'أبيض', notes: 'خام الكسارة الأساسي' },
+      { id: '02', name: 'بولي بروبلين', type: 'PP', color: 'شفاف', notes: '' },
+      { id: '03', name: 'بولي إيثيلين منخفض', type: 'LDPE', color: 'أزرق', notes: 'أكياس وشنط' }
     ],
     employees: [
       { id: 'E1', name: 'رزق', daily: 300, start: '07:00', end: '16:00', advances: [{ date: '2026-11-30', amount: 300, kind: 'advance' }, { date: '2026-12-01', amount: 200, kind: 'advance' }] },
@@ -251,6 +256,7 @@
     employees: ['الموظفين', 'الأجر اليومي والشيفت والسلف والإكراميات'],
     attendance: ['الحضور والانصراف', 'بالساعة والدقيقة — والتأخير والإضافي'],
     payroll: ['كشف الخميس', 'الصافي لكل عامل بعد التأخير والإضافي والسلف'],
+    materials: ['تكويد خامات الشغل', 'كود واسم ونوع كل خامة'],
     more: ['المزيد', 'شاشات وروابط سريعة'],
     login: ['', ''],
     print: ['نماذج الطباعة', 'هيدر فيه اللوجو']
@@ -324,6 +330,8 @@
       '<span class="t2">' + esc(t.party || t.cat) + ' · ' + esc(dLabel(t.date)) + (t.photo ? ' · <span class="inv-tag">فاتورة</span>' : '') + '</span></span>' +
       '<span style="text-align:left"><span class="amt ' + (out ? 'out' : 'in') + '"><span class="num">' + (out ? '−' : '+') + n0(t.amount) + '</span></span>' +
       '<span class="sub">الرصيد <span class="num">' + n0(t.bal) + '</span></span></span>' +
+      '<span class="row" style="gap:4px;margin-inline-start:8px"><button class="mini" data-act="rowEdit" data-kind="tx" data-id="' + esc(t.id) + '">تعديل</button>' +
+      '<button class="mini danger" data-act="rowDel" data-kind="tx" data-id="' + esc(t.id) + '">حذف</button></span>' +
     '</div>';
   }
 
@@ -435,13 +443,15 @@
   function orderRow(o) {
     const cls = o.status === 'late' ? 'bad' : o.status === 'done' ? 'ok' : 'gray';
     const label = o.status === 'late' ? 'متأخر ' + daysWord(daysLate(o.due)) : o.status === 'done' ? 'تم التسليم' : o.status === 'new' ? 'لسه ما ابدأش' : 'شغال';
-    return '<button class="li" data-act="order" data-id="' + o.id + '">' +
+    return '<div class="li" data-act="order" data-id="' + o.id + '" style="cursor:pointer">' +
       '<span class="ico' + (o.status === 'late' ? ' amber' : '') + '">' + icon('box') + '</span>' +
       '<span class="grow"><span class="t1">' + o.id + ' — ' + esc(o.customer) + '</span>' +
       '<span class="t2">' + n0(outKgOf(o)) + ' كجم ناتج · ' + esc(o.type) + ' · التسليم ' + esc(dLabel(o.due)) + '</span>' +
       '<span class="bar ' + (o.status === 'late' ? 'warn' : '') + '" style="margin-top:7px"><i style="width:' + o.progress + '%"></i></span></span>' +
       '<span class="pill ' + cls + '">' + label + '</span>' +
-    '</button>';
+      '<span class="row" style="gap:4px;margin-inline-start:8px"><button class="mini" data-act="rowEdit" data-kind="order" data-id="' + o.id + '">تعديل</button>' +
+      '<button class="mini danger" data-act="rowDel" data-kind="order" data-id="' + o.id + '">حذف</button></span>' +
+    '</div>';
   }
 
   function renderOrders() {
@@ -488,9 +498,11 @@
       '</div>' +
       '<div class="sec-title"><h2>الدفعات الصادرة</h2></div>' +
       '<div class="card">' +
-        ((o.deliveries && o.deliveries.length) ? '<div class="list" style="margin-bottom:12px">' + o.deliveries.map((d) =>
+        ((o.deliveries && o.deliveries.length) ? '<div class="list" style="margin-bottom:12px">' + o.deliveries.map((d, di) =>
           '<div class="li"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">' + n0(d.kg) + ' كجم</span>' +
-          '<span class="t2">' + esc(dLabel(d.date)) + '</span></span></div>').join('') + '</div>' : '<div class="empty">لسه مفيش دفعات متسلمة.</div>') +
+          '<span class="t2">' + esc(dLabel(d.date)) + '</span></span>' +
+          '<span class="row" style="gap:4px"><button class="mini" data-act="rowEdit" data-kind="dlv" data-id="' + o.id + '" data-idx="' + di + '">تعديل</button>' +
+          '<button class="mini danger" data-act="rowDel" data-kind="dlv" data-id="' + o.id + '" data-idx="' + di + '">حذف</button></span></div>').join('') + '</div>' : '<div class="empty">لسه مفيش دفعات متسلمة.</div>') +
         '<div class="row" style="gap:8px;align-items:flex-end">' +
           '<div class="field" style="flex:1;margin:0"><label>وزن الدفعة (كجم)</label><input id="dlvKg" type="number" inputmode="numeric" placeholder="700"></div>' +
           '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" value="' + fmtDMY(DB.today.iso) + '"></div>' +
@@ -620,6 +632,7 @@
   function renderMore() {
     $('#s-more').innerHTML =
       '<div class="list">' +
+        '<button class="li" data-go="materials"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">تكويد الخامات</span><span class="t2">كود الخامة — جزء من كود أمر الشغل</span></span></button>' +
         '<button class="li" data-go="payroll"><span class="ico">' + icon('cash') + '</span><span class="grow"><span class="t1">كشف الخميس</span><span class="t2">مرتبات الأسبوع والصافي لكل عامل</span></span></button>' +
         '<button class="li" data-go="attendance"><span class="ico">' + icon('clock') + '</span><span class="grow"><span class="t1">الحضور والانصراف</span><span class="t2">دخول وخروج بالساعة والدقيقة</span></span></button>' +
         '<button class="li" data-go="employees"><span class="ico">' + icon('users') + '</span><span class="grow"><span class="t1">الموظفين</span><span class="t2">يومية وشيفت وسلف وإكراميات</span></span></button>' +
@@ -670,6 +683,86 @@
     return { rows: rows, present: present, absent: absent, late: late, ot: ot, worked: worked, hourly: hourly, adv: adv, bonus: bonus, gross: gross, lateDed: lateDed, otPay: otPay, net: net, total: net + bonus };
   }
 
+  function renderMaterials() {
+    const el = $('#s-materials'); if (!el) return;
+    el.innerHTML =
+      '<div class="card">' +
+        '<b style="font-size:14px">خامة جديدة</b>' +
+        '<div class="row" style="gap:8px"><div class="field" style="flex:0 0 90px"><label>الكود</label><input id="matId" type="text" inputmode="numeric" placeholder="04"></div>' +
+        '<div class="field" style="flex:1"><label>الاسم</label><input id="matName" type="text" placeholder="بولي إيثيلين"></div></div>' +
+        '<div class="row" style="gap:8px"><div class="field" style="flex:1"><label>النوع</label><input id="matType" type="text" placeholder="HDPE"></div>' +
+        '<div class="field" style="flex:1"><label>اللون</label><input id="matColor" type="text" placeholder="أبيض"></div></div>' +
+        '<div class="field"><label>ملاحظات</label><input id="matNotes" type="text" placeholder="اختياري"></div>' +
+        '<button class="btn" data-act="saveMaterial">حفظ الخامة</button>' +
+      '</div>' +
+      '<div class="sec-title"><h2>خامات الشغل (' + DB.materials.length + ')</h2></div>' +
+      '<div class="list">' + DB.materials.map((m) => '<div class="li"><span class="ico">' + icon('box') + '</span>' +
+        '<span class="grow"><span class="t1">' + esc(m.id) + ' — ' + esc(m.name) + '</span><span class="t2">' + esc(m.type) + (m.color ? ' · ' + esc(m.color) : '') + (m.notes ? ' · ' + esc(m.notes) : '') + '</span></span>' +
+        '<span class="row" style="gap:4px"><button class="mini" data-act="rowEdit" data-kind="mat" data-id="' + esc(m.id) + '">تعديل</button>' +
+        '<button class="mini danger" data-act="rowDel" data-kind="mat" data-id="' + esc(m.id) + '">حذف</button></span></div>').join('') + '</div>';
+  }
+
+  function saveMaterial() {
+    const id = ((($('#matId') || {}).value) || '').trim();
+    const name = ((($('#matName') || {}).value) || '').trim();
+    const type = ((($('#matType') || {}).value) || '').trim();
+    const color = ((($('#matColor') || {}).value) || '').trim();
+    const notes = ((($('#matNotes') || {}).value) || '').trim();
+    if (!id || !name) { toast('اكتب كود الخامة واسمها.', 'warn'); return; }
+    if (DB.materials.some((m) => m.id === id)) { toast('الكود ده مستخدم بالفعل.', 'warn'); return; }
+    DB.materials.push({ id: id, name: name, type: type, color: color, notes: notes });
+    renderAll(); go('materials');
+    toast('اتضافت الخامة ' + id + ' — ' + name + '.', 'ok');
+  }
+
+  function rowDel(kind, id, idx) {
+    if (!confirm('متأكد إنك عايز تحذف؟')) return;
+    if (kind === 'tx') DB.transactions = DB.transactions.filter((t) => t.id !== id);
+    else if (kind === 'order') DB.orders = DB.orders.filter((o) => o.id !== id);
+    else if (kind === 'dlv') { const o = order(id); if (o && o.deliveries) o.deliveries.splice(Number(idx), 1); }
+    else if (kind === 'party') DB.customers = DB.customers.filter((c) => c.name !== id);
+    else if (kind === 'emp') DB.employees = DB.employees.filter((e) => e.id !== id);
+    else if (kind === 'mat') DB.materials = DB.materials.filter((m) => m.id !== id);
+    else if (kind === 'supply') DB.supplies.splice(Number(idx), 1);
+    renderAll();
+    toast('اتحذف.', 'warn');
+  }
+
+  function rowEdit(kind, id, idx) {
+    let v;
+    if (kind === 'tx') {
+      const t = DB.transactions.filter((x) => x.id === id)[0]; if (!t) return;
+      v = prompt('المبلغ (ج.م)', t.amount); if (v === null) return;
+      t.amount = Number(v) || t.amount;
+      const d = prompt('الوصف', t.title); if (d !== null) t.title = d;
+    } else if (kind === 'order') {
+      const o = order(id); if (!o) return;
+      v = prompt('الكمية الداخلة (كجم)', o.inKg); if (v === null) return;
+      o.inKg = Math.round(Number(v)) || o.inKg;
+      const r = prompt('المصنعية (ج/كجم)', o.rate || 6.5); if (r !== null) o.rate = Number(r) || o.rate;
+      const ds = prompt('الخصم (ج.م)', o.discount || 0); if (ds !== null) o.discount = Number(ds) || 0;
+    } else if (kind === 'dlv') {
+      const o = order(id); if (!o || !o.deliveries || !o.deliveries[idx]) return;
+      v = prompt('وزن الدفعة (كجم)', o.deliveries[idx].kg); if (v === null) return;
+      o.deliveries[idx].kg = Math.round(Number(v)) || o.deliveries[idx].kg;
+    } else if (kind === 'party') {
+      const c = custOf(id); if (!c) return;
+      v = prompt('الاسم', c.name); if (v === null) return;
+      if (v.trim()) { if (DB.statements[c.name]) { DB.statements[v.trim()] = DB.statements[c.name]; } c.name = v.trim(); }
+      const ph = prompt('الموبايل', c.phone || ''); if (ph !== null) c.phone = ph.trim();
+    } else if (kind === 'emp') {
+      const e = empOf(id); if (!e) return;
+      v = prompt('الاسم', e.name); if (v !== null && v.trim()) e.name = v.trim();
+      const d = prompt('الأجر اليومي', e.daily); if (d !== null && Number(d) > 0) e.daily = Math.round(Number(d));
+    } else if (kind === 'mat') {
+      const m = DB.materials.filter((x) => x.id === id)[0]; if (!m) return;
+      v = prompt('الاسم', m.name); if (v !== null && v.trim()) m.name = v.trim();
+      const t = prompt('النوع', m.type || ''); if (t !== null) m.type = t.trim();
+    }
+    renderAll();
+    toast('اتحفظ التعديل.', 'ok');
+  }
+
   function renderEmployees() {
     const el = $('#s-employees'); if (!el) return;
     el.innerHTML =
@@ -684,7 +777,9 @@
       '<div class="sec-title"><h2>الموظفين (' + DB.employees.length + ')</h2></div>' +
       '<div class="list">' + DB.employees.map((e) => '<div class="li"><span class="ico">' + icon('users') + '</span>' +
         '<span class="grow"><span class="t1">' + esc(e.name) + '</span><span class="t2">يومية <span class="num">' + n0(e.daily) + '</span> ج.م · شيفت ' + esc(e.start) + ' — ' + esc(e.end) + '</span></span>' +
-        '<span class="pill gray">' + n2(e.daily / 9) + ' ج/ساعة</span></div>').join('') + '</div>' +
+        '<span class="pill gray">' + n2(e.daily / 9) + ' ج/ساعة</span>' +
+        '<span class="row" style="gap:4px;margin-inline-start:8px"><button class="mini" data-act="rowEdit" data-kind="emp" data-id="' + esc(e.id) + '">تعديل</button>' +
+        '<button class="mini danger" data-act="rowDel" data-kind="emp" data-id="' + esc(e.id) + '">حذف</button></span></div>').join('') + '</div>' +
       '<div class="muted" style="margin-top:10px">دفعات الموظفين (سلف وإكراميات) بتتسجل من شاشة المصروف — اختار الموظف هناك.</div>';
   }
 
@@ -791,7 +886,9 @@
       '<span class="t2">' + (p.phone ? '<span class="ph-num">' + esc(p.phone) + '</span> · ' : '') +
         (bal === 0 ? 'رصيد صفر' : (owes ? 'عليه لنا ' : 'ليه عندنا ') + '<span class="num">' + n0(Math.abs(bal)) + '</span> ج.م') + '</span></span>' +
       (both ? '<span class="pill gray">عميل ومورد</span>' : '') +
-      '<span class="pill ' + (owes ? 'bad' : 'ok') + '">' + (owes ? 'عليه' : 'له') + '</span></div>';
+      '<span class="pill ' + (owes ? 'bad' : 'ok') + '">' + (owes ? 'عليه' : 'له') + '</span>' +
+      '<span class="row" style="gap:4px;margin-inline-start:8px"><button class="mini" data-act="rowEdit" data-kind="party" data-id="' + esc(p.name) + '">تعديل</button>' +
+      '<button class="mini danger" data-act="rowDel" data-kind="party" data-id="' + esc(p.name) + '">حذف</button></span></div>';
   }
 
   function partyForm(role) {
@@ -886,7 +983,7 @@
   function renderAll() {
     renderDashboard(); renderTransactions(); renderExpense(); renderOrders(); renderOrder();
     renderDebts(); renderElectricity(); renderStatement(); renderProduction(); renderMore();
-    renderLogin(); renderPrint(); renderSupply(); renderCustomers(); renderSuppliers(); renderEmployees(); renderAttendance(); renderPayroll();
+    renderLogin(); renderPrint(); renderSupply(); renderCustomers(); renderSuppliers(); renderEmployees(); renderAttendance(); renderPayroll(); renderMaterials();
     renderNotifs(); renderBadge();
   }
 
@@ -959,6 +1056,7 @@
       '<div class="field" style="margin-top:10px"><label>العميل</label><select id="noCustomer">' +
         parties('customer').map((c) => '<option>' + esc(c.name) + '</option>').join('') + '<option>عميل جديد</option></select></div>' +
       '<div class="field"><label>نوع أمر التشغيل *</label><select id="noType"><option>غسيل</option><option>بلورة</option><option>غسيل وبلورة</option></select></div>' +
+      '<div class="field"><label>الخامة *</label><select id="noMaterial">' + DB.materials.map((m) => '<option value="' + m.id + '">' + m.id + ' — ' + esc(m.name) + ' (' + esc(m.type) + ')</option>').join('') + '</select><div class="hint">كود أمر الشغل = كود العميل - تاريخ الدخول - كود الخامة.</div></div>' +
       '<div class="field"><label>الكمية الداخلة (كجم) *</label><input id="noInKg" type="number" inputmode="numeric" placeholder="1000"><div class="hint">الناتج 70% من الداخل — مثال: 1000 كجم داخل = 700 كجم ناتج</div></div>' +
       '<div class="field"><label>المصنعية (ج/كجم) *</label><input id="noRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
       '<div class="field"><label>خصم (ج.م)</label><input id="noDiscount" type="number" inputmode="decimal" placeholder="0"></div>' +
@@ -988,6 +1086,13 @@
     pushNotif({ kind: 'info', icon: 'box', title: 'دفعة جديدة', body: o.id + ' — ' + n0(kg) + ' كجم، الإجمالي ' + n0(total) + ' كجم.', time: 'الآن' });
   }
 
+  /* work-order key: customer id - entry date (DDMMYY) - material id. One place to change. */
+  function woKey(custId, iso, matId) {
+    const p = String(iso).split('-');
+    const dmy = p[2] + p[1] + p[0].slice(2);
+    return [custId, dmy, matId].join('-');
+  }
+
   function saveOrder() {
     const cust = $('#noCustomer').value;
     const type = $('#noType').value;
@@ -998,8 +1103,10 @@
     if (!inKg || inKg <= 0) { toast('اكتب الكمية الداخلة بالكيلو.', 'warn'); return; }
     const outKg = Math.round(inKg * OUT_RATIO);
     const billed = Math.max(0, Math.round(outKg * rate - discount));
-    const maxId = Math.max.apply(null, DB.orders.map((o) => Number(String(o.id).replace('WO-', '')) || 0));
-    const id = 'WO-' + (maxId + 1);
+    const custRec = custOf(cust) || {};
+    const matId = ($('#noMaterial') || {}).value || (DB.materials[0] || {}).id || '00';
+    let id = woKey(custRec.id || '00', DB.today.iso, matId);
+    if (DB.orders.some((o) => o.id === id)) id = id + '-' + (DB.orders.filter((o) => String(o.id).indexOf(id) === 0).length + 1);
     DB.orders.unshift({ id: id, customer: cust, inKg: inKg, outKg: 0, deliveries: [], type: type, due: due, progress: 0, status: 'new', stage: 'انتظار', rate: rate, discount: discount, notes: '' });
     if (discount > 0) postToCustomer(cust, -discount, 'خصم على ' + id);
     renderAll(); go('orders');
@@ -1025,7 +1132,8 @@
       '<div class="list">' + (DB.supplies.length ? DB.supplies.map((x) =>
         '<div class="li"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">' + esc(x.customer) + ' — ' + n0(x.kg) + ' كجم</span>' +
         '<span class="t2">' + esc(dLabel(x.date)) + ' · ' + n0(x.value) + ' ج.م' + (x.paid ? ' · مدفوع ' + n0(x.paid) : ' · على الحساب') + '</span></span>' +
-        '<span class="pill ' + (x.due ? 'bad' : 'ok') + '">' + (x.due ? 'عليه ' + n0(x.due) : 'مدفوع') + '</span></div>').join('') : '<div class="empty">لسه مفيش خروج إنتاج مسجل.</div>') + '</div>';
+        '<span class="pill ' + (x.due ? 'bad' : 'ok') + '">' + (x.due ? 'عليه ' + n0(x.due) : 'مدفوع') + '</span>' +
+        '<span class="row" style="gap:4px;margin-inline-start:8px"><button class="mini danger" data-act="rowDel" data-kind="supply" data-id="' + esc(x.customer) + '" data-idx="' + DB.supplies.indexOf(x) + '">حذف</button></span></div>').join('') : '<div class="empty">لسه مفيش خروج إنتاج مسجل.</div>') + '</div>';
   }
 
   function saveSupply() {
@@ -1537,6 +1645,9 @@
       if (box) box.hidden = true; if (img) img.src = ''; if (inp) inp.value = '';
       toast('اتشالت صورة الفاتورة.', 'warn');
     }
+    else if (a.dataset.act === 'saveMaterial') { saveMaterial(); }
+    else if (a.dataset.act === 'rowDel') { rowDel(a.dataset.kind, a.dataset.id, a.dataset.idx); }
+    else if (a.dataset.act === 'rowEdit') { rowEdit(a.dataset.kind, a.dataset.id, a.dataset.idx); }
     else if (a.dataset.act === 'saveEmployee') { saveEmployee(); }
     else if (a.dataset.act === 'saveAdvance') { saveAdvance(); }
     else if (a.dataset.act === 'saveAtt') { saveAtt(a.dataset.emp); }
@@ -1617,7 +1728,7 @@
   /* v5 bootstrap: screens that the shipped HTML does not carry yet */
   (function(){
     var host = document.querySelector('#screens');
-    ['customers','suppliers','employees','attendance','payroll'].forEach(function(id){
+    ['customers','suppliers','employees','attendance','payroll','materials'].forEach(function(id){
       if (!document.getElementById('s-'+id) && host) {
         var sec = document.createElement('section');
         sec.className = 'screen'; sec.id = 's-'+id;
