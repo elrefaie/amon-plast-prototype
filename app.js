@@ -90,6 +90,79 @@
     if (!o.deliveries) o.deliveries = o.outKg ? [{ date: o.due, kg: o.outKg }] : [];
   });
 
+  /* ---------------- users (demo seed only) ---------------- */
+  const USERS = [
+    { username: 'a.elrefaie', phone: '+201096396310', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' },
+    { username: 'm.elrefaie', phone: '+201005261652', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' }
+  ];
+  function sha256HexSync(ascii) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var mp = Math.pow, maxWord = mp(2, 32), result = '', words = [], bitLen = ascii.length * 8;
+    var hash = sha256HexSync.h = sha256HexSync.h || [], k = sha256HexSync.k = sha256HexSync.k || [], pc = k.length;
+    var comp = {};
+    for (var cand = 2; pc < 64; cand++) {
+      if (!comp[cand]) {
+        for (var i = 0; i < 313; i += cand) comp[i] = cand;
+        hash[pc] = (mp(cand, .5) * maxWord) | 0;
+        k[pc++] = (mp(cand, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii.length; i++) {
+      var j = ascii.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((bitLen / maxWord) | 0);
+    words[words.length] = bitLen;
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+          + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash);
+        hash[4] = (hash[4] + t1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+    return result;
+  }
+  async function sha256Hex(str) {
+    try {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.prototype.map.call(new Uint8Array(buf), (b) => ('00' + b.toString(16)).slice(-2)).join('');
+      }
+    } catch (e) { /* offline fallback below */ }
+    return sha256HexSync(str);
+  }
+  const normPhone = (s) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+  function findUser(id) {
+    const raw = String(id || '').trim();
+    const asPhone = normPhone(raw);
+    const low = raw.toLowerCase();
+    return USERS.filter((u) => u.username === low || (asPhone && normPhone(u.phone) === asPhone))[0];
+  }
+  async function doSignin() {
+    const idEl = $('#loginUser'), passEl = $('#loginPass');
+    const u = findUser((idEl && idEl.value) || '');
+    const pass = (passEl && passEl.value) || '';
+    if (!u) { toast('مفيش حساب بالاسم أو الرقم ده.', 'warn'); return; }
+    const h = await sha256Hex(pass);
+    if (h !== u.hash) { toast('كلمة السر غلط.', 'warn'); return; }
+    DB.user = u.username;
+    go('dashboard');
+    toast('أهلًا ' + u.username + '، دخلت على حساب المصنع.', 'ok');
+  }
+
   /* ---------------- derived values (single source for screens + assistant) ---------------- */
   const bal = () => (DB.transactions.length ? DB.transactions[0].bal : DB.treasury);
   const receivable = () => DB.debts.filter((d) => d.dir === 'in').reduce((s, d) => s + d.amount, 0);
@@ -368,7 +441,7 @@
           '<span class="t2">' + esc(dLabel(d.date)) + '</span></span></div>').join('') + '</div>' : '<div class="empty">لسه مفيش دفعات متسلمة.</div>') +
         '<div class="row" style="gap:8px;align-items:flex-end">' +
           '<div class="field" style="flex:1;margin:0"><label>وزن الدفعة (كجم)</label><input id="dlvKg" type="number" inputmode="numeric" placeholder="700"></div>' +
-          '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="date" value="' + DB.today.iso + '"></div>' +
+          '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="date" lang="en-GB" value="' + DB.today.iso + '"></div>' +
         '</div>' +
         '<button class="btn small" style="margin-top:10px" data-act="addDelivery" data-id="' + o.id + '">إضافة دفعة</button>' +
         '<div class="muted" style="margin-top:8px">إجمالي الناتج من الدفعات: <b class="num">' + n0(outKgOf(o)) + '</b> كجم</div>' +
@@ -514,12 +587,12 @@
         '<h2>أهلًا بيك في أمون بلاست</h2>' +
         '<span class="muted">سجّل دخولك تتابع المصنع من موبايلك</span>' +
         '<div class="card">' +
-          '<div class="field"><label>رقم الموبايل</label><input id="loginPhone" type="tel" inputmode="tel" value="0100 000 0000" autocomplete="username"></div>' +
-          '<div class="field"><label>كلمة السر</label><input id="loginPass" type="password" value="1234" autocomplete="current-password"></div>' +
+          '<div class="field"><label>رقم الموبايل أو اسم المستخدم</label><input id="loginUser" type="text" inputmode="text" placeholder="01096396310 أو a.elrefaie" autocomplete="username"></div>' +
+          '<div class="field"><label>كلمة السر</label><input id="loginPass" type="password" autocomplete="current-password"></div>' +
           '<button class="btn" data-act="signin">دخول</button>' +
           '<button class="btn ghost small" data-act="forgot" style="width:100%;margin-top:8px">نسيت كلمة السر؟</button>' +
         '</div>' +
-        '<div class="login-foot">نسخة تجريبية ببيانات وهمية — مفيش أي حساب أو بيانات حقيقية للمصنع هنا.</div>' +
+        '<div class="login-foot">نسخة تجريبية — بيانات تجريبية بس، مفيش بيانات مصنع حقيقية. الدخول بحسابين تجريبيين فقط (رقم الموبايل أو اسم المستخدم).</div>' +
       '</div>';
   }
 
@@ -619,7 +692,7 @@
       '<div class="field"><label>الكمية الداخلة (كجم) *</label><input id="noInKg" type="number" inputmode="numeric" placeholder="1000"><div class="hint">الناتج 70% من الداخل — مثال: 1000 كجم داخل = 700 كجم ناتج</div></div>' +
       '<div class="field"><label>المصنعية (ج/كجم) *</label><input id="noRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
       '<div class="field"><label>خصم (ج.م)</label><input id="noDiscount" type="number" inputmode="decimal" placeholder="0"></div>' +
-      '<div class="field"><label>تاريخ التسليم</label><input id="noDue" type="date" value="2026-12-08"></div>' +
+      '<div class="field"><label>تاريخ التسليم</label><input id="noDue" type="date" lang="en-GB" value="2026-12-08"></div>' +
       '<div class="row" style="gap:8px"><button class="btn small" data-act="saveOrder">حفظ الأمر</button>' +
       '<button class="btn ghost small" data-act="cancelOrder">إلغاء</button></div>';
     host.insertBefore(div, host.firstChild);
@@ -653,7 +726,7 @@
         '<div class="muted" style="margin-bottom:10px">خروج إنتاج المصنع بالكيلو — بيتسجل على حساب العميل.</div>' +
         '<div class="field"><label>العميل</label><select id="supCustomer">' + DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '</select></div>' +
         '<div class="field"><label>الكمية (كجم)</label><input id="supKg" type="number" inputmode="numeric" placeholder="1000"></div>' +
-        '<div class="field"><label>التاريخ</label><input id="supDate" type="date" value="' + DB.today.iso + '"></div>' +
+        '<div class="field"><label>التاريخ</label><input id="supDate" type="date" lang="en-GB" value="' + DB.today.iso + '"></div>' +
         '<div class="field"><label>المصنعية (ج/كجم)</label><input id="supRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
         '<div class="field"><label>الإجمالي</label><div class="amount-input"><input id="supTotal" type="text" readonly value="0"><span>ج.م</span></div></div>' +
         '<div class="field"><label>المدفوع مع التسليم (اختياري)</label><input id="supPaid" type="number" inputmode="decimal" placeholder="0"><div class="hint">لو ما دفعش حاجة، الإجمالي كله يتسجل عليه.</div></div>' +
@@ -739,7 +812,6 @@
     else if (act === 'stmtPdf') toast('تصدير PDF هيشتغل في التطبيق الحقيقي. البروتوتايب مش بيصدّر ملفات.', 'warn');
     else if (act === 'stmtRemind') toast('التذكير مش بيتبعت من البروتوتايب — دي شاشة عرض بس.', 'warn');
     else if (act === 'about') toast('بروتوتايب ببيانات تجريبية. مفيش أي بيانات حقيقية للمصنع هنا.', 'ok');
-    else if (act === 'signin') { go('dashboard'); toast('أهلًا أحمد، دخلت على حساب المصنع.', 'ok'); }
     else if (act === 'forgot') toast('الاستعادة مش متفعّلة في البروتوتايب — اكتب أي رقم وكلمة سر واضغط دخول.', 'warn');
     else if (act === 'print') { try { window.print(); } catch (e) { toast('الطباعة مش متاحة في المتصفح ده.', 'warn'); } }
   });
@@ -1161,7 +1233,9 @@
   document.addEventListener('click', function (e) {
     const a = e.target.closest('[data-act]');
     if (!a) return;
+    if (a.dataset.act === 'saveSupply') { saveSupply(); return; }
     if (a.dataset.act === 'addDelivery') { addDelivery(a.dataset.id); }
+    else if (a.dataset.act === 'signin') { doSignin(); }
     else if (a.dataset.act === 'chip') { sendChat(a.dataset.q); }
     else if (a.dataset.act === 'speak') {
       const i = Number(a.dataset.idx);
