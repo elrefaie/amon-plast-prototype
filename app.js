@@ -21,14 +21,14 @@
     today: { iso: '2026-12-02', label: 'الأربعاء ٢ ديسمبر ٢٠٢٦' },
     treasury: 84300,
     transactions: [
-      { id: 't1', date: '2026-12-02', time: '09:15', dir: 'out', title: 'سولار للمعدات', cat: 'تشغيل', party: 'محطة التعاون', amount: 3200, bal: 84300 },
+      { id: 't1', date: '2026-12-02', time: '09:15', dir: 'out', title: 'مشتريات للمعدات', cat: 'تشغيل', party: 'محطة التعاون', amount: 3200, bal: 84300 },
       { id: 't2', date: '2026-12-01', time: '17:40', dir: 'in', title: 'دفعة من شركة النور', cat: 'تحصيل', party: 'شركة النور', amount: 25000, bal: 87500 },
       { id: 't3', date: '2026-12-01', time: '11:05', dir: 'out', title: 'صيانة الكسارة', cat: 'صيانة', party: 'ورشة الشريف', amount: 4500, bal: 62500 },
       { id: 't4', date: '2026-11-30', time: '14:20', dir: 'out', title: 'أجور عمال الأسبوع', cat: 'أجور', party: 'عمال المصنع', amount: 12000, bal: 67000 },
       { id: 't5', date: '2026-11-29', time: '10:30', dir: 'in', title: 'مصنعية 4 طن', cat: 'مصنعية', party: 'مصنع الدلتا', amount: 26000, bal: 79000 },
       { id: 't6', date: '2026-11-28', time: '16:10', dir: 'out', title: 'قطع غيار للغسالة', cat: 'صيانة', party: 'ورشة الشريف', amount: 6800, bal: 53000 }
     ],
-    production: { raw: 5.0, out: 4.2, monthOut: 21.6, target: 25, rate: 6500, fuel: 3200, wages: 2400 },
+    production: { raw: 5.0, out: 4.2, target: 25, rate: 6500, fuel: 3200, wages: 2400 },
     electricity: {
       meter: 48320, prevMeter: 46840, decRead: false,
       readings: [
@@ -46,20 +46,27 @@
       { party: 'أحمد سعيد', dir: 'in', amount: 7200, age: '0-30', due: '2026-12-20', note: 'غسيل 1.2 طن' },
       { party: 'مورد الخام — الحاج فتحي', dir: 'out', amount: 26000, age: '31-60', due: '2026-12-10', note: 'توريد نوفمبر' },
       { party: 'ورشة الشريف', dir: 'out', amount: 4500, age: '0-30', due: '2026-12-08', note: 'صيانة الكسارة' },
-      { party: 'محطة التعاون', dir: 'out', amount: 3200, age: '0-30', due: '2026-12-04', note: 'سولار' }
+      { party: 'محطة التعاون', dir: 'out', amount: 3200, age: '0-30', due: '2026-12-04', note: 'مشتريات' }
     ],
     customers: [
-      { name: 'شركة النور', limit: 50000, balance: 45000 },
-      { name: 'مؤسسة الأمل', limit: 10000, balance: 12300 },
-      { name: 'مصنع الدلتا', limit: 30000, balance: 18500 },
-      { name: 'أحمد سعيد', limit: 10000, balance: 7200 }
+      { name: 'شركة النور', balance: 45000 },
+      { name: 'مؤسسة الأمل', balance: 12300 },
+      { name: 'مصنع الدلتا', balance: 18500 },
+      { name: 'أحمد سعيد', balance: -3500 }
+    ],
+    supplies: [
+      { customer: 'شركة النور', kg: 1200, rate: 6.5, value: 7800, date: '2026-12-01' }
     ],
     orders: [
-      { id: 'WO-1042', customer: 'شركة النور', tons: 6, type: 'غسيل PE', due: '2026-12-01', progress: 70, status: 'late', stage: 'غسيل', rate: 6500, notes: 'مطلوب كسر ثم غسيل مرتين. العميل بيستلم بنفسه.' },
-      { id: 'WO-1044', customer: 'مؤسسة الأمل', tons: 3, type: 'غسيل', due: '2026-11-29', progress: 25, status: 'late', stage: 'تكسير', rate: 6500, notes: 'الخام وصل ناقص 200 كيلو، اتسجل في الملاحظات.' },
-      { id: 'WO-1043', customer: 'مصنع الدلتا', tons: 4, type: 'تكسير', due: '2026-12-04', progress: 40, status: 'active', stage: 'تكسير', rate: 6500, notes: '' },
-      { id: 'WO-1045', customer: 'أحمد سعيد', tons: 2, type: 'غسيل', due: '2026-12-06', progress: 0, status: 'new', stage: 'انتظار', rate: 6500, notes: '' },
-      { id: 'WO-1041', customer: 'شركة النور', tons: 5, type: 'غسيل PE', due: '2026-11-28', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6500, notes: 'اتسلم 4.6 طن بعد الفاقد.' }
+      { id: 'WO-1042', customer: 'شركة النور', inKg: 6000, outKg: 4200, type: 'غسيل وبلورة', due: '2026-12-01', progress: 70, status: 'late', stage: 'غسيل', rate: 6.5, discount: 0, notes: 'مطلوب كسر ثم غسيل مرتين. العميل بيستلم بنفسه.' },
+      { id: 'WO-1044', customer: 'مؤسسة الأمل', inKg: 3000, outKg: 2100, type: 'غسيل', due: '2026-11-29', progress: 25, status: 'late', stage: 'تكسير', rate: 6.5, discount: 0, notes: 'الخام وصل ناقص 200 كيلو، اتسجل في الملاحظات.' },
+      { id: 'WO-1043', customer: 'مصنع الدلتا', inKg: 4000, outKg: 2800, type: 'بلورة', due: '2026-12-04', progress: 40, status: 'active', stage: 'تكسير', rate: 6.5, discount: 0, notes: '' },
+      { id: 'WO-1045', customer: 'أحمد سعيد', inKg: 2000, outKg: 1400, type: 'غسيل', due: '2026-12-06', progress: 0, status: 'new', stage: 'انتظار', rate: 6.5, discount: 0, notes: '' },
+      { id: 'WO-1041', customer: 'شركة النور', inKg: 5000, outKg: 3500, type: 'غسيل وبلورة', due: '2026-11-28', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6.5, discount: 0, notes: 'اتسلم 3.5 طن بعد الفاقد.' },
+      { id: 'WO-1040', customer: 'مصنع الدلتا', inKg: 7000, outKg: 4900, type: 'بلورة', due: '2026-11-26', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6.5, discount: 500, notes: '' },
+      { id: 'WO-1039', customer: 'مؤسسة الأمل', inKg: 5000, outKg: 3500, type: 'غسيل', due: '2026-11-22', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6.5, discount: 0, notes: '' },
+      { id: 'WO-1038', customer: 'شركة النور', inKg: 6000, outKg: 4200, type: 'غسيل وبلورة', due: '2026-11-18', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6.5, discount: 0, notes: '' },
+      { id: 'WO-1037', customer: 'أحمد سعيد', inKg: 7857, outKg: 5500, type: 'غسيل', due: '2026-11-12', progress: 100, status: 'done', stage: 'تم التسليم', rate: 6.5, discount: 0, notes: '' }
     ],
     statements: {
       'شركة النور': [
@@ -72,12 +79,16 @@
     },
     notifications: [
       { id: 'n1', kind: 'bad', icon: 'clock', title: 'أمر شغل متأخر', body: 'WO-1042 لشركة النور مستحق من امبارح ولسه على 70%.', time: 'من 3 ساعات', go: 'order', ref: 'WO-1042', read: false },
-      { id: 'n2', kind: 'bad', icon: 'alert', title: 'تعدي حد الائتمان', body: 'مؤسسة الأمل عليها 12,300 جنيه والحد 10,000.', time: 'من 5 ساعات', go: 'debts', read: false },
+      { id: 'n2', kind: 'bad', icon: 'alert', title: 'عميل مديون', body: 'مؤسسة الأمل عليها 12,300 جنيه، وأقدم شغل من 90 يوم.', time: 'من 5 ساعات', go: 'debts', read: false },
       { id: 'n3', kind: 'warn', icon: 'clock', title: 'أمر شغل ورا الجدول', body: 'WO-1044 لمؤسسة الأمل متأخر 3 أيام والتقدم 25%.', time: 'امبارح', go: 'order', ref: 'WO-1044', read: false },
       { id: 'n4', kind: 'info', icon: 'bolt', title: 'قراية العداد', body: 'قراية ديسمبر لسه ما اتسجلتش. آخر قراية 48,320 ك.و.', time: 'النهاردة 8:00 ص', go: 'electricity', read: false }
     ],
     ui: { txFilter: 'all', orderFilter: 'open', statementCustomer: 'شركة النور', expenseCat: 'تشغيل', openOrder: 'WO-1042' }
   };
+
+  DB.orders.forEach(function (o) {
+    if (!o.deliveries) o.deliveries = o.outKg ? [{ date: o.due, kg: o.outKg }] : [];
+  });
 
   /* ---------------- derived values (single source for screens + assistant) ---------------- */
   const bal = () => (DB.transactions.length ? DB.transactions[0].bal : DB.treasury);
@@ -87,7 +98,20 @@
   const openOrders = () => DB.orders.filter((o) => o.status !== 'done');
   const netPct = () => Math.round((DB.production.out / DB.production.raw) * 100);
   const lossPct = () => 100 - netPct();
-  const monthPct = () => Math.round((DB.production.monthOut / DB.production.target) * 100);
+  const OUT_RATIO = 0.7;
+  const outKgOf = (o) => (o.deliveries && o.deliveries.length ? o.deliveries.reduce((s, d) => s + d.kg, 0) : (o.outKg != null ? o.outKg : 0));
+  const billedOf = (o) => Math.max(0, Math.round(outKgOf(o) * (o.rate || 6.5) - (o.discount || 0)));
+  const monthOutKg = () => DB.orders.filter((o) => o.status === 'done').reduce((s, o) => s + outKgOf(o), 0);
+  const monthOut = () => Math.round(monthOutKg()) / 1000;
+  const monthPct = () => Math.round((monthOut() / DB.production.target) * 100);
+  const custOf = (name) => DB.customers.filter((c) => c.name === name)[0];
+  function postToCustomer(name, amount, desc) {
+    const c = custOf(name);
+    if (!c) return;
+    c.balance += amount;
+    if (!DB.statements[name]) DB.statements[name] = [];
+    DB.statements[name].unshift({ date: DB.today.iso, desc: desc, debit: amount > 0 ? amount : 0, credit: amount < 0 ? -amount : 0 });
+  }
   const kwhPerTon = () => {
     const r = DB.electricity.readings[DB.electricity.readings.length - 1];
     return r.kwh / r.tons;
@@ -103,8 +127,6 @@
   const dLabel = (iso) => { const p = String(iso).split('-'); return p.length === 3 ? Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] : String(iso); };
   const ageLabel = (a) => (a === '90+' ? 'أكثر من 90 يوم' : a + ' يوم');
   const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم');
-  const overLimit = () => DB.customers.filter((c) => c.balance > c.limit);
-  const nearLimit = () => DB.customers.filter((c) => c.balance <= c.limit && c.balance / c.limit >= 0.85);
   const order = (id) => DB.orders.filter((o) => o.id === id)[0];
 
   /* ---------------- shell: navigation ---------------- */
@@ -118,6 +140,7 @@
     electricity: ['الكهرباء', 'قراءات العداد والاستهلاك'],
     statement: ['كشف حساب طرف', ''],
     production: ['الإنتاج', 'الخام والناتج والتكلفة'],
+    supply: ['خروج إنتاج', 'الإنتاج الخارج بالكيلو بيتسجل على حساب العميل'],
     more: ['المزيد', 'شاشات وروابط سريعة'],
     login: ['', ''],
     print: ['نماذج الطباعة', 'هيدر فيه اللوجو']
@@ -221,9 +244,9 @@
           '<div class="tile"><div class="t-label">الكهرباء</div><div class="t-value"><span class="num">' + n1(kwhPerTon()) + '</span><span>ك.و/طن</span></div><div class="muted">نوفمبر</div></div>' +
         '</div>' +
         '<div class="card" style="margin-top:12px">' +
-          '<div class="row between"><b style="font-size:13.5px">إنتاج الشهر</b><span class="muted"><span class="num">' + n1(DB.production.monthOut) + '</span> / ' + DB.production.target + ' طن</span></div>' +
+          '<div class="row between"><b style="font-size:13.5px">إنتاج الشهر</b><span class="muted"><span class="num">' + n1(monthOut()) + '</span> / ' + DB.production.target + ' طن</span></div>' +
           '<div class="bar" style="margin-top:9px"><i style="width:' + monthPct() + '%"></i></div>' +
-          '<div class="muted" style="margin-top:7px">فاضل <span class="num">' + n1(DB.production.target - DB.production.monthOut) + '</span> طن على المستهدف — يعني <span class="num">' + monthPct() + '</span>% خلصوا.</div>' +
+          '<div class="muted" style="margin-top:7px">فاضل <span class="num">' + n1(DB.production.target - monthOut()) + '</span> طن على المستهدف — يعني <span class="num">' + monthPct() + '</span>% خلصوا.</div>' +
         '</div>' +
       '</div><div class="col">' +
         '<div class="sec-title"><h2>محتاج انتباهك</h2><button data-act="notifs">كل الإشعارات</button></div>' +
@@ -237,7 +260,7 @@
           '<button class="li" data-act="order" data-id="' + o.id + '">' +
             '<span class="ico amber">' + icon('box') + '</span>' +
             '<span class="grow"><span class="t1">' + o.id + ' — ' + esc(o.customer) + '</span>' +
-            '<span class="t2">' + n1(o.tons) + ' طن · متأخر ' + daysWord(daysLate(o.due)) + ' · التقدم ' + o.progress + '%</span></span>' +
+            '<span class="t2">' + n0(outKgOf(o)) + ' كجم ناتج · متأخر ' + daysWord(daysLate(o.due)) + ' · التقدم ' + o.progress + '%</span></span>' +
             '<span class="pill bad">متأخر</span>' +
           '</button>').join('') + '</div>' +
         '<div class="sec-title"><h2>أحدث الحركات</h2><button data-go="transactions">الكل</button></div>' +
@@ -265,7 +288,7 @@
   }
 
   function renderExpense() {
-    const cats = ['تشغيل', 'صيانة', 'أجور', 'سولار', 'نقل', 'أخرى'];
+    const cats = ['تشغيل', 'صيانة', 'أجور', 'أخرى'];
     const last = DB.transactions.filter((t) => t.dir === 'out').slice(0, 3);
     $('#s-expense').innerHTML =
       '<div class="card">' +
@@ -276,7 +299,7 @@
         '<div class="field"><label>النوع</label><div class="chips" id="expCats">' +
           cats.map((c) => '<button class="chip" data-act="expcat" data-v="' + c + '" aria-pressed="' + (DB.ui.expenseCat === c) + '">' + c + '</button>').join('') +
         '</div></div>' +
-        '<div class="field"><label>الوصف</label><input id="expDesc" type="text" placeholder="مثال: سولار للمعدات"></div>' +
+        '<div class="field"><label>الوصف</label><input id="expDesc" type="text" placeholder="مثال: مشتريات للمعدات"></div>' +
         '<div class="field"><label>استلمها مين / الجهة</label><input id="expParty" type="text" placeholder="مثال: محطة التعاون"></div>' +
         '<button class="btn" data-act="saveExpense">حفظ المصروف</button>' +
       '</div>' +
@@ -290,7 +313,7 @@
     return '<button class="li" data-act="order" data-id="' + o.id + '">' +
       '<span class="ico' + (o.status === 'late' ? ' amber' : '') + '">' + icon('box') + '</span>' +
       '<span class="grow"><span class="t1">' + o.id + ' — ' + esc(o.customer) + '</span>' +
-      '<span class="t2">' + n1(o.tons) + ' طن ' + esc(o.type) + ' · التسليم ' + esc(dLabel(o.due)) + '</span>' +
+      '<span class="t2">' + n0(outKgOf(o)) + ' كجم ناتج · ' + esc(o.type) + ' · التسليم ' + esc(dLabel(o.due)) + '</span>' +
       '<span class="bar ' + (o.status === 'late' ? 'warn' : '') + '" style="margin-top:7px"><i style="width:' + o.progress + '%"></i></span></span>' +
       '<span class="pill ' + cls + '">' + label + '</span>' +
     '</button>';
@@ -313,7 +336,7 @@
     const o = order(DB.ui.openOrder) || DB.orders[0];
     const stages = ['استلام', 'تكسير', 'غسيل', 'تجفيف', 'تسليم'];
     const at = Math.min(stages.length - 1, Math.floor((o.progress / 100) * stages.length));
-    const total = o.tons * o.rate;
+    const total = billedOf(o);
     const late = o.status === 'late';
     $('#s-order').innerHTML =
       '<button class="btn ghost small" data-go="orders" style="margin-bottom:12px">' + icon('back') + ' كل الأوامر</button>' +
@@ -321,10 +344,13 @@
         '<div class="row between"><div><div class="muted">' + esc(o.type) + '</div><b style="font-size:18px">' + o.id + '</b></div>' +
         '<span class="pill ' + (late ? 'bad' : o.status === 'done' ? 'ok' : 'gray') + '">' + (late ? 'متأخر ' + daysWord(daysLate(o.due)) : o.status === 'done' ? 'تم التسليم' : 'شغال') + '</span></div>' +
         '<div class="kv" style="margin-top:10px"><span>العميل</span><b>' + esc(o.customer) + '</b></div>' +
-        '<div class="kv"><span>الكمية</span><b><span class="num">' + n1(o.tons) + '</span> طن</b></div>' +
+        '<div class="kv"><span>نوع أمر التشغيل</span><b>' + esc(o.type) + '</b></div>' +
+        '<div class="kv"><span>الكمية الداخلة</span><b><span class="num">' + n0(o.inKg || 0) + '</span> كجم</b></div>' +
+        '<div class="kv"><span>الناتج (70%)</span><b><span class="num">' + n0(outKgOf(o)) + '</span> كجم</b></div>' +
         '<div class="kv"><span>تاريخ التسليم</span><b>' + esc(dLabel(o.due)) + '</b></div>' +
-        '<div class="kv"><span>المصنعية</span><b><span class="num">' + n0(o.rate) + '</span> ج/طن</b></div>' +
-        '<div class="kv"><span>إجمالي الأمر</span><b><span class="num">' + n0(total) + '</span> ج.م</b></div>' +
+        '<div class="kv"><span>المصنعية</span><b><span class="num">' + (o.rate || 6.5) + '</span> ج/كجم</b></div>' +
+        '<div class="kv"><span>خصم</span><b><span class="num">' + n0(o.discount || 0) + '</span> ج.م</b></div>' +
+        '<div class="kv"><span>المطلوب من العميل</span><b><span class="num">' + n0(billedOf(o)) + '</span> ج.م</b></div>' +
         '<div style="margin-top:14px"><div class="row between" style="margin-bottom:6px"><span class="muted">التقدم</span><b class="num">' + o.progress + '%</b></div>' +
         '<div class="bar ' + (late ? 'warn' : '') + '"><i style="width:' + o.progress + '%"></i></div></div>' +
         '<div class="chips" style="margin-top:12px">' + stages.map((s, i) =>
@@ -335,12 +361,24 @@
           '<button class="btn ghost small" data-act="orderStatement" data-id="' + o.id + '">كشف حساب العميل</button>' +
         '</div>' +
       '</div>' +
-      '<div class="sec-title"><h2>الخام والناتج المتوقع</h2></div>' +
+      '<div class="sec-title"><h2>الدفعات الصادرة</h2></div>' +
       '<div class="card">' +
-        '<div class="kv"><span>خام مطلوب (بفاقد 16%)</span><b><span class="num">' + n1(o.tons / 0.84) + '</span> طن</b></div>' +
-        '<div class="kv"><span>ناتج متوقع</span><b><span class="num">' + n1(o.tons) + '</span> طن</b></div>' +
-        '<div class="kv"><span>تكلفة تشغيل تقديرية</span><b><span class="num">' + n0(o.tons * 1333) + '</span> ج.م</b></div>' +
-        '<div class="kv"><span>هامش متوقع</span><b style="color:var(--green)"><span class="num">' + n0(total - o.tons * 1333) + '</span> ج.م</b></div>' +
+        ((o.deliveries && o.deliveries.length) ? '<div class="list" style="margin-bottom:12px">' + o.deliveries.map((d) =>
+          '<div class="li"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">' + n0(d.kg) + ' كجم</span>' +
+          '<span class="t2">' + esc(dLabel(d.date)) + '</span></span></div>').join('') + '</div>' : '<div class="empty">لسه مفيش دفعات متسلمة.</div>') +
+        '<div class="row" style="gap:8px;align-items:flex-end">' +
+          '<div class="field" style="flex:1;margin:0"><label>وزن الدفعة (كجم)</label><input id="dlvKg" type="number" inputmode="numeric" placeholder="700"></div>' +
+          '<div class="field" style="flex:1;margin:0"><label>التاريخ</label><input id="dlvDate" type="date" value="' + DB.today.iso + '"></div>' +
+        '</div>' +
+        '<button class="btn small" style="margin-top:10px" data-act="addDelivery" data-id="' + o.id + '">إضافة دفعة</button>' +
+        '<div class="muted" style="margin-top:8px">إجمالي الناتج من الدفعات: <b class="num">' + n0(outKgOf(o)) + '</b> كجم</div>' +
+      '</div>' +
+      '<div class="sec-title"><h2>الحساب على الناتج</h2></div>' +
+      '<div class="card">' +
+        '<div class="kv"><span>الناتج الصادر</span><b><span class="num">' + n0(outKgOf(o)) + '</span> كجم</b></div>' +
+        '<div class="kv"><span>المصنعية × الناتج</span><b><span class="num">' + n0(outKgOf(o) * (o.rate || 6.5)) + '</span> ج.م</b></div>' +
+        '<div class="kv"><span>الخصم</span><b><span class="num">' + n0(o.discount || 0) + '</span> ج.م</b></div>' +
+        '<div class="kv"><span>المطلوب من العميل</span><b style="color:var(--green)"><span class="num">' + n0(billedOf(o)) + '</span> ج.م</b></div>' +
       '</div>';
   }
 
@@ -369,15 +407,13 @@
       '<div class="list">' + DB.debts.filter((d) => d.dir === 'in').map(debtRow).join('') + '</div>' +
       '<div class="sec-title"><h2>علينا للموردين</h2></div>' +
       '<div class="list">' + DB.debts.filter((d) => d.dir === 'out').map(debtRow).join('') + '</div>' +
-      '<div class="sec-title"><h2>حدود الائتمان</h2></div>' +
+      '<div class="sec-title"><h2>أرصدة العملاء</h2><button data-go="supply">خروج إنتاج</button></div>' +
       '<div class="list">' + DB.customers.map((c) => {
-        const pct = Math.min(100, Math.round((c.balance / c.limit) * 100));
-        const over = c.balance > c.limit;
-        return '<div class="li"><span class="ico' + (over ? ' out' : '') + '">' + icon('users') + '</span>' +
+        const owes = c.balance > 0;
+        return '<div class="li"><span class="ico' + (owes ? ' out' : '') + '">' + icon('users') + '</span>' +
           '<span class="grow"><span class="t1">' + esc(c.name) + '</span>' +
-          '<span class="t2">' + n0(c.balance) + ' من ' + n0(c.limit) + ' · ' + pct + '%</span>' +
-          '<span class="bar ' + (over ? 'bad' : pct >= 85 ? 'warn' : '') + '" style="margin-top:6px"><i style="width:' + pct + '%"></i></span></span>' +
-          '<span class="pill ' + (over ? 'bad' : pct >= 85 ? 'warn' : 'ok') + '">' + (over ? 'تعدى الحد' : pct >= 85 ? 'قريب' : 'تمام') + '</span></div>';
+          '<span class="t2">' + (owes ? 'عليه لنا ' : 'ليه عندنا ') + '<span class="num">' + n0(Math.abs(c.balance)) + '</span> ج.م</span></span>' +
+          '<span class="pill ' + (owes ? 'bad' : 'ok') + '">' + (owes ? 'عليه' : 'له') + '</span></div>';
       }).join('') + '</div>';
   }
 
@@ -403,7 +439,7 @@
       '<div class="sec-title"><h2>تسجيل قراية ديسمبر</h2></div>' +
       '<div class="card">' +
         '<div class="field"><label>القراية الحالية</label><input id="meterNow" type="number" inputmode="numeric" placeholder="' + (DB.electricity.meter + 1240) + '"><div class="hint">آخر قراية مسجلة <span class="num">' + n0(DB.electricity.meter) + '</span></div></div>' +
-        '<div class="field"><label>إنتاج الشهر (طن)</label><input id="meterTons" type="number" inputmode="decimal" placeholder="21.6"></div>' +
+        '<div class="hint">القراية دي استهلاك كهرباء بس — مالهاش علاقة بحساب الإنتاج.</div>' +
         '<button class="btn" data-act="saveMeter">حفظ القراية</button>' +
       '</div>';
   }
@@ -426,7 +462,7 @@
       '<div class="hero" style="background:linear-gradient(145deg,#0B6B4E,#12916A 60%,#17A377)">' +
         '<div class="label">الرصيد المستحق على ' + esc(name) + '</div>' +
         '<div class="amount"><span class="num">' + n0(run) + '</span><span>ج.م</span></div>' +
-        (cust ? '<div class="split"><div><b class="num">' + n0(cust.limit) + '</b><i>حد الائتمان</i></div><div><b class="num">' + Math.round((cust.balance / cust.limit) * 100) + '%</b><i>من الحد</i></div></div>' : '') +
+        (cust ? '<div class="split"><div><b class="num">' + n0(Math.abs(cust.balance)) + '</b><i>' + (cust.balance > 0 ? 'عليه' : 'له') + '</i></div><div><b class="num">' + n0(run) + '</b><i>رصيد الكشف</i></div></div>' : '') +
       '</div>' +
       '<div class="sec-title"><h2>الحركة والرصيد بعدها</h2></div>' +
       '<div class="list">' + (lines.length ? lines.join('') : '<div class="empty">مفيش حركات للطرف ده.</div>') + '</div>' +
@@ -449,9 +485,9 @@
       '<div class="sec-title"><h2>اقتصاديات الطن</h2></div>' +
       '<div class="card">' +
         '<div class="kv"><span>المصنعية للعميل</span><b><span class="num">' + n0(p.rate) + '</span> ج/طن</b></div>' +
-        '<div class="kv"><span>تكلفة التشغيل (سولار + أجور)</span><b><span class="num">' + n0(costPerTon) + '</span> ج/طن</b></div>' +
+        '<div class="kv"><span>تكلفة التشغيل (طاقة + أجور)</span><b><span class="num">' + n0(costPerTon) + '</span> ج/طن</b></div>' +
         '<div class="kv"><span>هامش الطن</span><b style="color:var(--green)"><span class="num">' + n0(p.rate - costPerTon) + '</span> ج/طن</b></div>' +
-        '<div class="kv"><span>إنتاج الشهر</span><b><span class="num">' + n1(p.monthOut) + '</span> / ' + p.target + ' طن</b></div>' +
+        '<div class="kv"><span>إنتاج الشهر (من الناتج الصادر)</span><b><span class="num">' + n1(monthOut()) + '</span> / ' + p.target + ' طن</b></div>' +
       '</div>';
   }
 
@@ -459,6 +495,7 @@
     $('#s-more').innerHTML =
       '<div class="list">' +
         '<button class="li" data-go="production"><span class="ico">' + icon('chart') + '</span><span class="grow"><span class="t1">الإنتاج</span><span class="t2">الخام والناتج وتكلفة الطن</span></span></button>' +
+        '<button class="li" data-go="supply"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">خروج إنتاج</span><span class="t2">إنتاج خارج بالكيلو بيتسجل على العميل</span></span></button>' +
         '<button class="li" data-go="electricity"><span class="ico">' + icon('bolt') + '</span><span class="grow"><span class="t1">الكهرباء</span><span class="t2">القراءات والاستهلاك للطن</span></span></button>' +
         '<button class="li" data-go="statement"><span class="ico">' + icon('doc') + '</span><span class="grow"><span class="t1">كشف حساب طرف</span><span class="t2">الحركة والرصيد بعدها</span></span></button>' +
         '<button class="li" data-go="print"><span class="ico">' + icon('doc') + '</span><span class="grow"><span class="t1">نماذج الطباعة</span><span class="t2">هيدر باللوجو + كشف حساب جاهز للطباعة</span></span></button>' +
@@ -518,7 +555,7 @@
   function renderAll() {
     renderDashboard(); renderTransactions(); renderExpense(); renderOrders(); renderOrder();
     renderDebts(); renderElectricity(); renderStatement(); renderProduction(); renderMore();
-    renderLogin(); renderPrint();
+    renderLogin(); renderPrint(); renderSupply();
     renderNotifs(); renderBadge();
   }
 
@@ -549,17 +586,16 @@
   }
 
   function saveMeter() {
-    const nowEl = $('#meterNow'), tonsEl = $('#meterTons');
+    const nowEl = $('#meterNow');
     const now = Number(nowEl && nowEl.value);
-    const tons = Number(tonsEl && tonsEl.value) || DB.production.monthOut;
     if (!now || now <= DB.electricity.meter) { toast('القراية لازم تكون أكبر من آخر قراية (' + n0(DB.electricity.meter) + ').', 'warn'); return; }
     const kwh = now - DB.electricity.meter;
     DB.electricity.meter = now;
     DB.electricity.decRead = true;
-    DB.electricity.readings.push({ m: 'ديسمبر', kwh: kwh, tons: tons });
+    DB.electricity.readings.push({ m: 'ديسمبر', kwh: kwh, tons: monthOut() });
     renderElectricity(); renderDashboard();
-    toast('تم حفظ قراية ديسمبر: ' + n0(kwh) + ' ك.و على ' + n1(tons) + ' طن.', 'ok');
-    pushNotif({ kind: 'info', icon: 'bolt', title: 'قراية العداد اتسجلت', body: 'ديسمبر: ' + n0(kwh) + ' ك.و، يعني ' + n1(kwh / tons) + ' ك.و/طن.', time: 'الآن' });
+    toast('تم حفظ قراية ديسمبر: ' + n0(kwh) + ' ك.و استهلاك كهرباء.', 'ok');
+    pushNotif({ kind: 'info', icon: 'bolt', title: 'قراية العداد اتسجلت', body: 'ديسمبر: ' + n0(kwh) + ' ك.و استهلاك (كهرباء بس).', time: 'الآن' });
   }
 
   function saveProduction() {
@@ -579,8 +615,10 @@
       '<b style="font-size:14px">أمر شغل جديد</b>' +
       '<div class="field" style="margin-top:10px"><label>العميل</label><select id="noCustomer">' +
         DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '<option>عميل جديد</option></select></div>' +
-      '<div class="field"><label>الكمية (طن)</label><input id="noTons" type="number" inputmode="decimal" step="0.1" placeholder="4"></div>' +
-      '<div class="field"><label>النوع</label><select id="noType"><option>غسيل</option><option>تكسير</option><option>غسيل PE</option></select></div>' +
+      '<div class="field"><label>نوع أمر التشغيل *</label><select id="noType"><option>غسيل</option><option>بلورة</option><option>غسيل وبلورة</option></select></div>' +
+      '<div class="field"><label>الكمية الداخلة (كجم) *</label><input id="noInKg" type="number" inputmode="numeric" placeholder="1000"><div class="hint">الناتج 70% من الداخل — مثال: 1000 كجم داخل = 700 كجم ناتج</div></div>' +
+      '<div class="field"><label>المصنعية (ج/كجم) *</label><input id="noRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
+      '<div class="field"><label>خصم (ج.م)</label><input id="noDiscount" type="number" inputmode="decimal" placeholder="0"></div>' +
       '<div class="field"><label>تاريخ التسليم</label><input id="noDue" type="date" value="2026-12-08"></div>' +
       '<div class="row" style="gap:8px"><button class="btn small" data-act="saveOrder">حفظ الأمر</button>' +
       '<button class="btn ghost small" data-act="cancelOrder">إلغاء</button></div>';
@@ -590,15 +628,61 @@
 
   function saveOrder() {
     const cust = $('#noCustomer').value;
-    const tons = Number($('#noTons').value);
     const type = $('#noType').value;
+    const inKg = Math.round(Number($('#noInKg').value));
+    const rate = Number($('#noRate').value) || 6.5;
+    const discount = Number($('#noDiscount').value) || 0;
     const due = $('#noDue').value || '2026-12-08';
-    if (!tons || tons <= 0) { toast('اكتب كمية بالطن.', 'warn'); return; }
-    const id = 'WO-' + (1046 + DB.orders.filter((o) => /^WO-10/.test(o.id)).length - 4);
-    DB.orders.unshift({ id: id, customer: cust, tons: tons, type: type, due: due, progress: 0, status: 'new', stage: 'انتظار', rate: 6500, notes: '' });
+    if (!inKg || inKg <= 0) { toast('اكتب الكمية الداخلة بالكيلو.', 'warn'); return; }
+    const outKg = Math.round(inKg * OUT_RATIO);
+    const billed = Math.max(0, Math.round(outKg * rate - discount));
+    const maxId = Math.max.apply(null, DB.orders.map((o) => Number(String(o.id).replace('WO-', '')) || 0));
+    const id = 'WO-' + (maxId + 1);
+    DB.orders.unshift({ id: id, customer: cust, inKg: inKg, outKg: 0, deliveries: [], type: type, due: due, progress: 0, status: 'new', stage: 'انتظار', rate: rate, discount: discount, notes: '' });
+    if (discount > 0) postToCustomer(cust, -discount, 'خصم على ' + id);
     renderAll(); go('orders');
-    toast('تم إنشاء ' + id + ' لـ' + cust + ' — ' + n1(tons) + ' طن.', 'ok');
-    pushNotif({ kind: 'info', icon: 'box', title: 'أمر شغل جديد', body: id + ' لـ' + cust + '، ' + n1(tons) + ' طن، التسليم ' + dLabel(due) + '.', time: 'الآن' });
+    toast('تم إنشاء ' + id + ': داخل ' + n0(inKg) + ' كجم، الناتج المتوقع ' + n0(outKg) + ' كجم. الحساب بيتحسب مع كل دفعة صادرة.', 'ok');
+    pushNotif({ kind: 'info', icon: 'box', title: 'أمر شغل جديد', body: id + ' — ' + type + '، داخل ' + n0(inKg) + ' كجم، ' + cust + '.', time: 'الآن' });
+  }
+
+  function renderSupply() {
+    const el = $('#s-supply');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="card">' +
+        '<div class="muted" style="margin-bottom:10px">خروج إنتاج المصنع بالكيلو — بيتسجل على حساب العميل.</div>' +
+        '<div class="field"><label>العميل</label><select id="supCustomer">' + DB.customers.map((c) => '<option>' + esc(c.name) + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label>الكمية (كجم)</label><input id="supKg" type="number" inputmode="numeric" placeholder="1000"></div>' +
+        '<div class="field"><label>التاريخ</label><input id="supDate" type="date" value="' + DB.today.iso + '"></div>' +
+        '<div class="field"><label>المصنعية (ج/كجم)</label><input id="supRate" type="number" inputmode="decimal" step="0.1" value="6.5"></div>' +
+        '<div class="field"><label>الإجمالي</label><div class="amount-input"><input id="supTotal" type="text" readonly value="0"><span>ج.م</span></div></div>' +
+        '<div class="field"><label>المدفوع مع التسليم (اختياري)</label><input id="supPaid" type="number" inputmode="decimal" placeholder="0"><div class="hint">لو ما دفعش حاجة، الإجمالي كله يتسجل عليه.</div></div>' +
+        '<button class="btn" style="margin-top:6px" data-act="saveSupply">حفظ</button>' +
+      '</div>' +
+      '<div class="sec-title"><h2>آخر خروج إنتاج</h2></div>' +
+      '<div class="list">' + (DB.supplies.length ? DB.supplies.map((x) =>
+        '<div class="li"><span class="ico">' + icon('box') + '</span><span class="grow"><span class="t1">' + esc(x.customer) + ' — ' + n0(x.kg) + ' كجم</span>' +
+        '<span class="t2">' + esc(dLabel(x.date)) + ' · ' + n0(x.value) + ' ج.م' + (x.paid ? ' · مدفوع ' + n0(x.paid) : ' · على الحساب') + '</span></span>' +
+        '<span class="pill ' + (x.due ? 'bad' : 'ok') + '">' + (x.due ? 'عليه ' + n0(x.due) : 'مدفوع') + '</span></div>').join('') : '<div class="empty">لسه مفيش خروج إنتاج مسجل.</div>') + '</div>';
+  }
+
+  function saveSupply() {
+    const cust = $('#supCustomer').value;
+    const kg = Math.round(Number($('#supKg').value));
+    const rate = Number($('#supRate').value) || 6.5;
+    const date = ($('#supDate') || {}).value || DB.today.iso;
+    if (!kg || kg <= 0) { toast('اكتب الكمية بالكيلو.', 'warn'); return; }
+    const total = Math.round(kg * rate);
+    const paid = Math.min(total, Math.max(0, Number(($('#supPaid') || {}).value) || 0));
+    const due = Math.max(0, total - paid);
+    DB.supplies.unshift({ customer: cust, kg: kg, rate: rate, value: total, paid: paid, due: due, date: date });
+    if (due > 0) postToCustomer(cust, due, 'خروج إنتاج ' + n0(kg) + ' كجم × ' + rate + (paid ? ' (دفع ' + n0(paid) + ')' : ''));
+    if (paid > 0) {
+      DB.transactions.unshift({ id: 't' + Date.now(), date: date, time: '', dir: 'in', title: 'دفعة مع خروج إنتاج', cat: 'تحصيل', party: cust, amount: paid, bal: bal() + paid });
+    }
+    renderAll(); go('supply');
+    toast('تم تسجيل ' + n0(kg) + ' كجم لـ' + cust + ' بإجمالي ' + n0(total) + ' ج.م' + (due ? '، واتسجل عليه ' + n0(due) + ' ج.م.' : ' مدفوعة بالكامل.'), 'ok');
+    pushNotif({ kind: 'info', icon: 'box', title: 'خروج إنتاج', body: cust + ' — ' + n0(kg) + ' كجم، ' + n0(total) + ' ج.م' + (due ? '، عليه ' + n0(due) : ' مدفوع') + '.', time: 'الآن' });
   }
 
   function openNotif(id) {
@@ -610,6 +694,15 @@
     if (n.go === 'order' && n.ref) { DB.ui.openOrder = n.ref; renderOrder(); go('order'); }
     else if (n.go) go(n.go);
   }
+
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.id === 'supKg' || e.target.id === 'supRate')) {
+      const kg = Number((($('#supKg') || {}).value)) || 0;
+      const rate = Number((($('#supRate') || {}).value)) || 0;
+      const t = $('#supTotal');
+      if (t) t.value = n0(Math.round(kg * rate));
+    }
+  });
 
   /* ---------------- events ---------------- */
   document.addEventListener('click', function (e) {
@@ -702,7 +795,7 @@
     return {
       text: 'النهاردة دخلنا ' + n1(p.raw) + ' طن خام وطلعنا ' + n1(p.out) + ' طن ناتج.\n' +
         'الفاقد ' + n1(p.raw - p.out) + ' طن (' + lossPct() + '%) والتصافي ' + netPct() + '%.\n' +
-        'الشهر كله ' + n1(p.monthOut) + ' طن من مستهدف ' + p.target + ' — يعني ' + monthPct() + '%.',
+        'الشهر كله ' + n1(monthOut()) + ' طن من مستهدف ' + p.target + ' — يعني ' + monthPct() + '%.',
       chips: ['نسبة التصافي كام؟', 'استهلاك الكهرباء', 'إنتاج الشهر كام؟']
     };
   }
@@ -740,7 +833,7 @@
     if (!late.length) return { text: 'مفيش أوامر شغل متأخرة دلوقتي. كله ماشي في الميعاد.', chips: STARTERS };
     return {
       text: 'فيه ' + late.length + ' أوامر متأخرة:\n' +
-        late.map((o) => '• ' + o.id + ' — ' + o.customer + '، ' + n1(o.tons) + ' طن، متأخر ' + daysWord(daysLate(o.due)) + '، التقدم ' + o.progress + '%').join('\n'),
+        late.map((o) => '• ' + o.id + ' — ' + o.customer + '، ' + n0(outKgOf(o)) + ' كجم، متأخر ' + daysWord(daysLate(o.due)) + '، التقدم ' + o.progress + '%').join('\n'),
       chips: ['أوامر الشغل كلها', 'إيه اللي محتاج مراجعة النهاردة؟', 'كشف حساب شركة النور']
     };
   }
@@ -749,7 +842,7 @@
     const open = openOrders();
     return {
       text: 'فيه ' + open.length + ' أوامر شغالين:\n' +
-        open.map((o) => '• ' + o.id + ' — ' + o.customer + '، ' + n1(o.tons) + ' طن، ' + (o.status === 'late' ? 'متأخر ' + daysWord(daysLate(o.due)) : 'التسليم ' + o.due) + '، التقدم ' + o.progress + '%').join('\n'),
+        open.map((o) => '• ' + o.id + ' — ' + o.customer + '، ' + n0(outKgOf(o)) + ' كجم، ' + (o.status === 'late' ? 'متأخر ' + daysWord(daysLate(o.due)) : 'التسليم ' + o.due) + '، التقدم ' + o.progress + '%').join('\n'),
       chips: ['أوامر الشغل المتأخرة', 'إزاي أعمل أمر شغل؟', 'إنتاج الشهر كام؟']
     };
   }
@@ -766,10 +859,10 @@
   }
 
   function answerCredit() {
-    const over = overLimit(), near = nearLimit();
+    const owes = DB.customers.filter((c) => c.balance > 0);
     let t = '';
-    if (over.length) t += over.map((c) => c.name + ' عدّى الحد: عليه ' + n0(c.balance) + ' والحد ' + n0(c.limit) + '.').join('\n');
-    if (near.length) t += (t ? '\n' : '') + near.map((c) => c.name + ' قرب من الحد: ' + n0(c.balance) + ' من ' + n0(c.limit) + ' (' + Math.round((c.balance / c.limit) * 100) + '%).').join('\n');
+    if (owes.length) t += owes.map((c) => c.name + ': عليه ' + n0(c.balance) + ' ج.م.').join('\n');
+
     return { text: t || 'كل العملاء تحت حدود الائتمان.', chips: ['مين عليه فلوس؟', 'كشف حساب شركة النور', 'علينا كام؟'] };
   }
 
@@ -796,10 +889,10 @@
   }
 
   function answerReview() {
-    const late = lateOrders(), over = overLimit();
+    const late = lateOrders(), owes = DB.customers.filter((c) => c.balance > 0);
     const lines = [];
     if (late.length) lines.push('• ' + late.length + ' أوامر شغل متأخرين: ' + late.map((o) => o.id + ' (' + o.customer + ')').join('، ') + '.');
-    if (over.length) lines.push('• ' + over.map((c) => c.name + ' عدّى حد الائتمان (' + n0(c.balance) + ' من ' + n0(c.limit) + ')').join('، ') + '.');
+    if (owes.length) lines.push('• ' + owes.map((c) => c.name + ' عليه ' + n0(c.balance) + ' ج.م').join('، ') + '.');
     if (!DB.electricity.decRead) lines.push('• قراية عداد ديسمبر لسه ما اتسجلتش.');
     if (!lines.length) return { text: 'كله تمام النهاردة — مفيش تأخير ولا تعدي حدود ولا قرايات ناقصة.', chips: STARTERS };
     return { text: 'النهاردة محتاج تبص على ' + lines.length + ' حاجات:\n' + lines.join('\n'), chips: ['أوامر الشغل المتأخرة', 'مين تعدى حد الائتمان؟', 'الخزنة فيها كام؟'] };
@@ -832,8 +925,8 @@
   function answerMonthly() {
     const p = DB.production;
     return {
-      text: 'الشهر ' + n1(p.monthOut) + ' طن من ' + p.target + ' طن مستهدف — ' + monthPct() + '%.\n' +
-        'فاضل ' + n1(p.target - p.monthOut) + ' طن.',
+      text: 'الشهر ' + n1(monthOut()) + ' طن من ' + p.target + ' طن مستهدف — ' + monthPct() + '%.\n' +
+        'فاضل ' + n1(p.target - monthOut()) + ' طن.',
       chips: ['كام إنتاج النهاردة؟', 'أوامر الشغل المتأخرة', 'تكلفة الطن كام؟']
     };
   }
@@ -1065,11 +1158,11 @@
     toast(chat.muted ? 'الصوت مقفول — أمون هيرد كتابة بس.' : (supportsTTS() ? 'الصوت شغال — أمون هيقرا الإجابة.' : 'المتصفح ده مش بيدعم قراءة الإجابة بصوت.'), chat.muted ? 'warn' : 'ok');
   }
 
-  /* ---------------- init ---------------- */
   document.addEventListener('click', function (e) {
     const a = e.target.closest('[data-act]');
     if (!a) return;
-    if (a.dataset.act === 'chip') { sendChat(a.dataset.q); }
+    if (a.dataset.act === 'addDelivery') { addDelivery(a.dataset.id); }
+    else if (a.dataset.act === 'chip') { sendChat(a.dataset.q); }
     else if (a.dataset.act === 'speak') {
       const i = Number(a.dataset.idx);
       const m = chat.messages[i];
@@ -1097,10 +1190,7 @@
       renderNotifs();
       toast('تم تحديد كل الإشعارات كمقروءة.', 'ok');
     });
-    if (supportsTTS() && window.speechSynthesis) {
-      try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
-    }
-    window.amonApp = { DB: DB, respond: respond, go: go, bal: bal, sendChat: sendChat, openChat: openChat, toast: toast, saveExpense: saveExpense };
+    window.amonApp = { DB: DB, go: go, bal: bal, toast: toast, saveExpense: saveExpense, saveOrder: saveOrder, saveSupply: saveSupply, monthOut: monthOut, openChat: openChat, sendChat: sendChat };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
