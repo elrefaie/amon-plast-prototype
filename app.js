@@ -52,8 +52,8 @@
       { id: 12, name: 'شركة النور', balance: 45000, phone: '+201001234567', roles: ['customer'] },
       { id: 14, name: 'مؤسسة الأمل', balance: 12300, phone: '+201112345678', roles: ['customer'] },
       { id: 15, name: 'مصنع الدلتا', balance: 18500, phone: '+201223456789', roles: ['customer', 'supplier'] },
-      { id: 21, name: 'أحمد سعيد', balance: -3500, phone: '+201096396310', roles: ['customer'] },
-      { id: 31, name: 'مورد الخام — الحاج فتحي', balance: -26000, phone: '+201005261652', roles: ['supplier'] },
+      { id: 21, name: 'عميل تجريبي', balance: -3500, phone: '+201000000021', roles: ['customer'] },
+      { id: 31, name: 'مورد خام تجريبي', balance: -26000, phone: '+201000000031', roles: ['supplier'] },
       { id: 32, name: 'محطة التعاون', balance: -3200, phone: '+201287654321', roles: ['supplier', 'customer'] }
     ],
     materials: [
@@ -127,8 +127,8 @@
 
   /* ---------------- users (demo seed only) ---------------- */
   const USERS = [
-    { username: 'a.elrefaie', phone: '+201096396310', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' },
-    { username: 'm.elrefaie', phone: '+201005261652', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' }
+    { username: 'a.elrefaie', phone: '+201000000001', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' },
+    { username: 'm.elrefaie', phone: '+201000000002', hash: '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5' }
   ];
   function sha256HexSync(ascii) {
     function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
@@ -1018,7 +1018,7 @@
         '<h2>أهلًا بيك في أمون بلاست</h2>' +
         '<span class="muted">سجّل دخولك تتابع المصنع من موبايلك</span>' +
         '<div class="card">' +
-          '<div class="field"><label>رقم الموبايل أو اسم المستخدم</label><input id="loginUser" type="text" inputmode="text" placeholder="01096396310 أو a.elrefaie" autocomplete="username"></div>' +
+          '<div class="field"><label>رقم الموبايل أو اسم المستخدم</label><input id="loginUser" type="text" inputmode="text" placeholder="01xxxxxxxxx أو a.elrefaie" autocomplete="username"></div>' +
           '<div class="field"><label>كلمة السر</label><input id="loginPass" type="password" autocomplete="current-password"></div>' +
           '<button class="btn" data-act="signin">دخول</button>' +
           '<button class="btn ghost" id="bioBtn" data-act="bio" style="width:100%;margin-top:8px" disabled>دخول بالبصمة</button>' +
